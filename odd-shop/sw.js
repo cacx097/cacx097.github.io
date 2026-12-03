@@ -1,4 +1,4 @@
-const CACHE = 'odd-shop-mx7l5j0x'
+const CACHE = 'odd-shop-mx7n25e1'
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'])).then(() => self.skipWaiting()))
 })
