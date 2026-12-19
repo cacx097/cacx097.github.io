@@ -89,3 +89,13 @@ a:hover { text-decoration-thickness: 2px; }
   .actions { flex-direction: column; align-items: stretch; text-align: center; }
   .mail { padding-inline: .375rem; }
 }
+
+@media (forced-colors: active) {
+  .play { border: 2px solid LinkText; }
+  :focus-visible { outline-color: Highlight; }
+}
+@media print {
+  body { color: black; background: white; padding: 0; }
+  .skip, .policy > a, footer { display: none; }
+  h1, h2 { break-after: avoid; }
+}

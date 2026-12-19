@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -135,16 +136,25 @@ test('360px 단일 열, 줄바꿈, 키보드 초점, 양쪽 색상 모드의 글
   }
 })
 
+function lifetime(handler) {
+  let pending
+  handler({ waitUntil(promise) { pending = promise } })
+  assert.ok(pending, '서비스 워커가 작업 완료까지 기다려야 한다')
+  return pending
+}
+
 test('게임은 자기 캐시만 교체하고 다른 문서와 외부 요청에 개입하지 않는다', async () => {
   const events = {}, deleted = [], shell = []
   const self = { registration: { scope: base + 'odd-shop/' }, clients: { claim() {} }, skipWaiting() {},
     addEventListener(name, fn) { events[name] = fn } }
-  const caches = { keys: async () => ['other-app', 'odd-shop-old'], delete: key => deleted.push(key),
-    open: async () => ({ addAll: paths => shell.push(...paths), match: () => 'offline' }) }
+  const caches = { keys: async () => ['other-app', 'odd-shop-old', 'odd-shop-mx7n25e1', 'odd-shop-static-2'],
+    delete: key => deleted.push(key),
+    open: async () => ({ addAll: paths => shell.push(...paths), match: () => 'offline',
+      keys: async () => [{ url: self.registration.scope + 'index.html' }] }) }
   runInNewContext(read('odd-shop/sw.js'), { self, caches, URL, fetch: async () => { throw Error('offline') } })
-  await events.install({ waitUntil: p => p })
-  await events.activate({ waitUntil: p => p })
-  assert.deepEqual(deleted, ['odd-shop-old'])
+  await lifetime(events.install)
+  await lifetime(events.activate)
+  assert.deepEqual(deleted, ['odd-shop-mx7n25e1', 'odd-shop-static-2'])
   let offline
   events.fetch({ request: { method: 'GET', mode: 'navigate', url: base + 'odd-shop/' },
     respondWith(p) { offline = p } })
@@ -180,4 +190,145 @@ test('G4가 각 페이지의 실제 문구를 검사한다', () => {
     // 새로 만든 빈 폴더만 정리한다.
     rmdirSync(tmp)
   }
+})
+
+test('기존 공개 문서와 정적 리소스의 경로 및 대소문자가 정확하다', () => {
+  const expected = ['/', '/index.html', '/privacy.html', '/site.css', '/robots.txt', '/sitemap.xml',
+    '/odd-shop/', '/odd-shop/index.html', '/odd-shop/privacy.html', '/odd-shop/sw.js',
+    '/odd-shop/manifest.webmanifest', '/odd-shop/icons/icon-192.png', '/odd-shop/icons/icon-512.png',
+    '/odd-shop/assets/index-BgWTF39X.js', '/odd-shop/assets/index-Cgi1LCJt.css']
+  for (const path of expected) {
+    checkLink(path, 'index.html')
+    const file = path.slice(1) + (path.endsWith('/') ? 'index.html' : '')
+    assert.ok(readFileSync(file).length, path)
+  }
+  assert.match(read('_config.yml'), /exclude:\s+- _tests\s+- docs/)
+  assert.deepEqual(read('robots.txt').trim().split(/\r?\n/).filter(Boolean), ['User-agent: *', 'Allow: /', 'Sitemap: ' + base + 'sitemap.xml'])
+})
+
+for (const [file, page] of Object.entries(pages)) {
+  test(file + ' 정책을 리소스보다 먼저 적용하고 허용한 인라인 코드의 내용까지 대조한다', () => {
+    const policy = tags(page, 'meta').filter(t => t['http-equiv'] === 'Content-Security-Policy')
+    assert.equal(policy.length, 1)
+    const csp = policy[0].content
+    assert.deepEqual(meta(page, 'referrer'), ['no-referrer'])
+    const source = read(file).replaceAll('\r\n', '\n')
+    assert.ok(source.indexOf('Content-Security-Policy') < source.search(/<(link|script|style)\b/))
+    for (const key of ['default-src', 'base-uri', 'object-src', 'form-action']) assert.ok(csp.includes(key + " 'none'"))
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|\*|http:|frame-ancestors/)
+    const directives = Object.fromEntries(csp.split('; ').map(s => [s.split(' ')[0], s.split(' ').slice(1)]))
+    const expected = []
+    for (const [, tag, body] of source.matchAll(/<(script|style)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+      if (!body.trim()) continue
+      const token = "'sha256-" + createHash('sha256').update(body).digest('base64') + "'"
+      assert.ok(directives[tag + '-src'].includes(token), tag)
+      expected.push(token)
+    }
+    assert.equal(expected.length, (csp.match(/sha256-/g) ?? []).length)
+    assert.doesNotMatch(source, /\s(?:on\w+|style)\s*=|javascript:/i)
+    if (file === 'odd-shop/index.html') {
+      assert.ok(directives['script-src'].includes("'self'"))
+      for (const key of ['worker-src', 'connect-src', 'manifest-src']) assert.deepEqual(directives[key], ["'self'"])
+      const style = tags(page, 'link').find(l => l.rel === 'stylesheet').href
+      const imports = Array.from(read('odd-shop/' + style).matchAll(/@import\s+"([^"]+)"/g), m => m[1])
+      assert.deepEqual(imports, directives['style-src'].filter(s => s.startsWith('https:')))
+      assert.equal(new URL(imports[0]).hostname, 'cdn.jsdelivr.net')
+    } else {
+      assert.doesNotMatch(csp, /https:/)
+      assert.equal(tags(page, 'script').filter(s => s.src).length, 0)
+    }
+  })
+}
+
+test('본문 건너뛰기와 정책 문서의 키보드 초점 및 언어 정보', () => {
+  for (const file of ['index.html', 'privacy.html', 'odd-shop/privacy.html']) {
+    const page = pages[file]
+    const [skip] = tags(page, 'a')
+    const [main] = tags(page, 'main')
+    assert.equal(skip.class, 'skip')
+    assert.equal(skip.href, '#' + main.id)
+    assert.equal(main.tabindex, '-1')
+    assert.equal(page.schema[0].inLanguage, 'ko')
+    assert.deepEqual(meta(page, 'og:locale'), ['ko_KR'])
+  }
+  assert.match(css, /forced-colors: active/)
+})
+
+test('정적 자산과 설명에서 외부 전송 및 내부 주소나 연락처의 인코딩 흔적을 검사한다', () => {
+  const contact = /mailto:|(?:tel|sms):(?=[+\d(%\s])|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i
+  for (const uri of ['tel:+', 'tel:0', 'sms:%2B', 'mailto:']) assert.ok(contact.test(uri))
+  assert.equal(contact.test('search:!0,tel:!0'), false)
+  for (const file of readdirSync('.', { recursive: true })) {
+    if (/^[._]|^docs[\\/]/.test(file) || !/\.(html|css|js|webmanifest|xml|txt)$/.test(file)) continue
+    const source = read(file).replace(/%40|&#(?:64|x40);|\\u0040/gi, '@')
+    assert.equal(contact.test(source), false, file)
+    assert.equal(/(?:127\.0\.0\.1|localhost|0\.0\.0\.0):\d+|\.t3[\\/]|sourceMappingURL=|\/private\//i.test(source), false, file)
+    if (file.endsWith('.css')) assert.equal(/url\(/i.test(source), false, file)
+    if (file.endsWith('.js')) assert.equal(/https?:\/\/(?!www\.w3\.org\/|react\.dev\/errors\/|cacx097\.github\.io\/odd-shop\/)/.test(source), false, file)
+  }
+})
+
+function simulated(scope = base + 'odd-shop/') {
+  const events = {}, deleted = [], keys = new Map(), requests = []
+  const self = { registration: { scope }, clients: { claim() {} },
+    addEventListener(name, fn) { events[name] = fn } }
+  const caches = {
+    keys: async () => [...keys.keys()],
+    delete: async name => deleted.push(name),
+    open: async name => ({
+      keys: async () => keys.get(name).map(url => ({ url })),
+      match: async url => 'cached ' + url,
+    }),
+  }
+  const fetch = async request => {
+    requests.push(request.url)
+    if (request.offline) throw Error('offline')
+    return 'online'
+  }
+  runInNewContext(read('odd-shop/sw.js'), { self, caches, URL, Response, fetch })
+  const activate = () => lifetime(events.activate)
+  const get = (path, options = {}) => {
+    let reply
+    events.fetch({ request: { method: 'GET', url: scope + path, ...options }, respondWith(p) { reply = p } })
+    return reply
+  }
+  return { keys, deleted, scope, activate, get, requests, caches }
+}
+
+test('동일 출처의 비슷한 이름, 다른 설치 경로, 섞인 기록과 현재 캐시를 지키고 직전 버전만 정리한다', async () => {
+  const { scope, keys, activate, deleted } = simulated()
+  const prefix = 'odd-shop:' + scope + ':static:'
+  for (const name of ['odd-shop-old', 'odd-shop-today', 'odd-shop-static-20', 'odd-shop:' + scope + 'sub/:static:2',
+    prefix + '2', prefix + '3', prefix + '2:other']) keys.set(name, [scope + 'index.html'])
+  keys.set('odd-shop-static-2', [scope + 'index.html', base + 'other/'])
+  keys.set('odd-shop-mx7n25e1', [base + 'other/index.html'])
+  await activate()
+  assert.deepEqual(deleted, [prefix + '2'])
+})
+
+test('별도 설치에서는 이전 공개판 캐시 이름도 지우지 않는다', async () => {
+  const { scope, keys, activate, deleted } = simulated(base + 'other/')
+  keys.set('odd-shop-static-2', [scope + 'index.html'])
+  await activate()
+  assert.deepEqual(deleted, [])
+})
+
+test('검색 조건이 붙은 게임만 오프라인 첫 화면으로 열며 정책과 부분 파일은 통과시킨다', async () => {
+  const { scope, get, requests } = simulated()
+  for (const path of ['', 'index.html']) {
+    assert.equal(await get(path + '?from=home', { mode: 'navigate', offline: true }), 'cached ' + scope + path)
+    assert.equal(await get(path, { mode: 'navigate' }), 'online')
+  }
+  assert.equal(requests.length, 4)
+  assert.equal(get('privacy.html?x=1', { mode: 'navigate' }), undefined)
+  assert.equal(get('index.html', { method: 'POST' }), undefined)
+  assert.equal(get('icons/icon-192.png', { headers: new Headers({ Range: 'bytes=0-5' }) }), undefined)
+})
+
+test('저장소를 못 열어도 연결된 기기에서는 게임 파일과 문서를 읽는다', async () => {
+  const { caches, get } = simulated()
+  caches.open = async () => { throw Error('blocked') }
+  assert.equal(await get('icons/icon-192.png'), 'online')
+  assert.equal(await get('', { mode: 'navigate' }), 'online')
+  assert.equal((await get('', { mode: 'navigate', offline: true })).type, 'error')
 })
