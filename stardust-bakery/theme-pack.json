@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "pack": "bakery",
+  "revision": 1,
+  "locale": "ko-KR",
+  "rules": "bake-v1",
+  "unit": "star",
+  "curve": "baker-v1",
+  "entities": "recipes.ko.json",
+  "crew": "bakers.ko.json",
+  "badges": "aprons.ko.json",
+  "events": "weather.ko.json",
+  "lessons": "kitchen.ko.json",
+  "labels": "stall.ko.json",
+  "visual": "art-oven.webp",
+  "sounds": "crust",
+  "card": "bread-card",
+  "actions": [
+    "batch",
+    "bake",
+    "serve",
+    "repair",
+    "openFair"
+  ],
+  "capabilities": {}
+}
