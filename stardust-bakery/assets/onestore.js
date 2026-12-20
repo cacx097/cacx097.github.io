@@ -11,15 +11,17 @@ async function start() {
         document.documentElement.style.setProperty('--sdk-' + edge, size + 'px')
     }
     sdk.setLoadingProgress(0)
-    if (!document.querySelector('.board button, #panel button, #error:not(:empty)')) {
+    if (!document.querySelector('button, .board button, #panel button, #error:not(:empty)')) {
       await new Promise(resolve => {
+        const timer = setTimeout(() => { observer.disconnect(); resolve() }, 1500)
         const observer = new MutationObserver(() => {
-          if (document.querySelector('.board button, #panel button, #error:not(:empty)')) {
+          if (document.querySelector('button, .board button, #panel button, #error:not(:empty)')) {
+            clearTimeout(timer)
             observer.disconnect()
             resolve()
           }
         })
-        observer.observe(document.body, {childList: true, subtree: true})
+        if (document.body) observer.observe(document.body, {childList: true, subtree: true})
       })
     }
     sdk.setLoadingProgress(100)
