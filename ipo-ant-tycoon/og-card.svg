@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#142435"/><svg x="240" width="720" height="460" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="✉">
+<defs>
+ <linearGradient id="paper" x2=".65" y2="1"><stop stop-color="#fff9dd"/><stop offset="1" stop-color="#e6b774"/></linearGradient>
+ <radialGradient id="shell" cx=".3" cy=".15" r=".8"><stop stop-color="#90614b"/><stop offset=".43" stop-color="#513440"/><stop offset="1" stop-color="#211c31"/></radialGradient>
+ <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".6" fill="#753b2b" opacity=".24"/></pattern>
+</defs>
+<path fill="#28445a" d="M0 160V84H24V51H49V92H71V32H106V110H244V66H281V32H300V86H327V54H360V160"/>
+<path stroke="#ffce66" opacity=".5" stroke-width="5" stroke-dasharray="6 7" d="M32 62v26m49-43v53m12-53v35m198-34v23m47-1v58m10-55v39"/>
+<rect x="10" y="144" width="340" height="34" rx="17" fill="#101b30" stroke="#53758a" stroke-width="3"/>
+<path stroke="#3c596f" stroke-dasharray="13 9" stroke-width="17" d="M22 161h318"/>
+<ellipse cx="183" cy="165" rx="137" ry="16" fill="#090e20" opacity=".6"/>
+<g class="mail" transform="rotate(-5 203 94)">
+ <path fill="#b76936" d="M103 30H309L322 45V153H103Z"/>
+ <path fill="url(#paper)" stroke="#ffe4a1" stroke-width="3" d="M100 24H303L317 38V145H100Z"/>
+ <path fill="#d48c52" d="M101 144L205 68 317 144Z"/>
+ <path fill="#c38555" d="M101 28L211 117 316 36Z"/>
+ <path fill="url(#paper)" d="M100 24L209 104 315 35 303 24Z"/>
+ <rect width="215" height="120" x="100" y="24" fill="url(#dots)"/>
+ <path class="tear" d="M208 25V145" stroke="#9f5820" stroke-width="3" stroke-dasharray="4 5"/>
+ <path fill="#ffebb4" d="M302 24v16l15-2"/>
+ <g transform="translate(209 95)"><circle r="24" fill="#8e3230"/><circle cy="-4" r="21" fill="#d44236" stroke="#ff8961" stroke-width="3"/><path fill="#ffdd8e" d="M0-20 5-10 16-9 8-2 10 10 0 4-10 10-8-2-16-9-5-10Z"/></g>
+</g>
+<g stroke="#211d30" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" fill="none">
+ <path d="M88 141l-16 11-13 21h-8m42-33-4 16 2 18h-7m20-37 12 18 17 12h8M90 136l-24 6-23 15m51-21-15 18-4 10m23-28 26 5 12 8"/>
+ <path d="M107 88Q95 56 76 58M128 87Q141 48 151 53"/>
+ <g fill="url(#shell)"><circle cx="75" cy="57" r="5"/><circle cx="152" cy="53" r="5"/><ellipse cx="59" cy="129" rx="33" ry="24"/><circle cx="92" cy="134" r="17"/><ellipse cx="117" cy="105" rx="38" ry="33"/></g>
+ <path d="M121 119q5 6 11-1" stroke="#ffcc86" stroke-width="2"/>
+ <path stroke="#f7b54c" stroke-width="8" d="M84 127q11 9 23 11"/>
+ <path fill="#397494" d="M80 85q2-22 30-22t32 20l-58 9Z"/><path stroke="#ffce66" d="M87 89l67-9"/>
+ <g stroke="none" fill="#fff3c7"><ellipse cx="109" cy="104" rx="5" ry="8"/><ellipse cx="137" cy="101" rx="5" ry="8"/></g>
+</g></svg><text x="600" y="550" text-anchor="middle" fill="#ffce66" font-size="76" font-weight="bold">따상 개미 키우기</text></svg>

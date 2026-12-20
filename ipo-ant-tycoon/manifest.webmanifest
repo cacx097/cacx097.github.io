@@ -1,0 +1,17 @@
+{
+  "name": "따상 개미 키우기",
+  "short_name": "따상 개미 키우기",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#142435",
+  "theme_color": "#142435",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

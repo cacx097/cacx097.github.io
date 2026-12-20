@@ -1,0 +1,19 @@
+{
+  "pack": "ipo",
+  "schema": 1,
+  "revision": 1,
+  "locale": [
+    "ko-KR",
+    "en"
+  ],
+  "rules": "ipo-v1",
+  "unit": "gameWon",
+  "actions": [
+    "subscribe",
+    "buy",
+    "sell",
+    "cover",
+    "tender",
+    "relist"
+  ]
+}
