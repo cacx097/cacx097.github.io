@@ -1,6 +1,7 @@
 const scope = self.registration.scope
 const prefix = 'odd-shop:' + scope + ':static:'
-const CACHE = prefix + '3'
+const VERSION = 3
+const CACHE = prefix + VERSION
 // 공개 경로에서 실제로 쓰던 이름만 이전 대상으로 삼는다.
 const legacy = new Set(['odd-shop-mx7n25e1', 'odd-shop-static-2'])
 const shell = [
@@ -14,12 +15,15 @@ self.addEventListener('install', event => {
 })
 
 async function retire(key) {
-  if (key === CACHE) return
-  const scoped = key.startsWith(prefix) && /^\d+$/.test(key.slice(prefix.length))
-  if (!scoped && !(legacy.has(key) && scope === 'https://cacx097.github.io/odd-shop/')) return
+  if (key.startsWith(prefix)) {
+    const version = key.slice(prefix.length)
+    if (!/^\d+$/.test(version) || Number(version) >= VERSION) return
+  } else if (!legacy.has(key) || scope !== 'https://cacx097.github.io/odd-shop/') {
+    return
+  }
   // 같은 이름이라도 다른 앱의 주소가 섞였거나 소유를 확인할 수 없으면 남긴다.
   const entries = await (await caches.open(key)).keys()
-  if (entries.some(req => req.url === scope + 'index.html') && entries.every(req => req.url.startsWith(scope))) {
+  if (entries.some(req => req.url === scope + 'index.html') && entries.every(req => urls.has(req.url))) {
     await caches.delete(key)
   }
 }

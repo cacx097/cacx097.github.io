@@ -306,6 +306,28 @@ test('동일 출처의 비슷한 이름, 다른 설치 경로, 섞인 기록과 
   assert.deepEqual(deleted, [prefix + '2'])
 })
 
+test('게임 셸 목록 밖의 주소가 하나라도 섞인 이전 캐시를 보존한다', async () => {
+  const { scope, keys, activate, deleted } = simulated()
+  const prefix = 'odd-shop:' + scope + ':static:'
+  const index = scope + 'index.html'
+  keys.set('odd-shop-static-2', [index, scope + 'sub-app/data.json'])
+  keys.set(prefix + '2', [index, scope + 'privacy.html'])
+  keys.set('odd-shop-mx7n25e1', [index, scope + 'index.html?from=sub-app'])
+  keys.set(prefix + '1', [index, scope + 'icons/icon-192.png'])
+  await activate()
+  assert.deepEqual(deleted, [prefix + '1'])
+})
+
+test('현재 워커보다 낮은 숫자 버전의 캐시만 정리한다', async () => {
+  const { scope, keys, activate, deleted } = simulated()
+  const prefix = 'odd-shop:' + scope + ':static:'
+  for (const version of ['1', '2', '3', '4', '10', '2x', '']) {
+    keys.set(prefix + version, [scope + 'index.html'])
+  }
+  await activate()
+  assert.deepEqual(deleted, [prefix + '1', prefix + '2'])
+})
+
 test('별도 설치에서는 이전 공개판 캐시 이름도 지우지 않는다', async () => {
   const { scope, keys, activate, deleted } = simulated(base + 'other/')
   keys.set('odd-shop-static-2', [scope + 'index.html'])
