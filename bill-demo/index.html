@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="가상의 거래처로 만든 견적서 한 장을 열어 A4로 인쇄하고, 프리랜서 실수령액을 거꾸로 계산해 보는 체험 페이지입니다.">
+<link rel="icon" href="data:,">
+<title>견적서 A4 인쇄와 실수령 역산 체험</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--sub:#4a5762;--teal:#0f6f78;--teal-dark:#0a5058;--green:#0a3a35;--gold:#f2c14e;--line:#c9d6da;--bg:#e6f0f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p,dl,dd{margin:0}
+main{max-width:1200px;margin:auto;padding:28px 24px 56px}
+h1{font-size:clamp(25px,3.4vw,38px);line-height:1.28;letter-spacing:-.04em}
+h2{font-size:21px;letter-spacing:-.03em;line-height:1.35}
+.lead{margin-top:8px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);grid-template-areas:"paper result" "paper compare";grid-template-rows:auto 1fr;gap:20px 24px;margin-top:22px}
+.result{grid-area:result}.papers{grid-area:paper}.compare{grid-area:compare;align-self:start}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.sum{display:grid;gap:3px;margin-top:10px}
+.sum div{display:flex;justify-content:space-between;gap:12px;color:var(--sub)}
+.sum dd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum .total{align-items:baseline;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px;color:var(--ink);font-weight:700}
+.sum .total dd{font-size:32px;line-height:1.2;letter-spacing:-.03em}
+button,.btn{font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:8px 16px;border-radius:8px;text-align:center;text-decoration:none;cursor:pointer}
+#print{margin-top:16px;border:0;background:var(--teal);color:#fff;font-size:18px}#print:hover{background:var(--teal-dark)}
+:is(button,a,input):focus-visible{outline:3px solid #d98a00;outline-offset:2px}
+.tip{margin-top:8px;font-size:14px;color:var(--sub)}
+.compare{background:var(--green);border-color:var(--green);color:#fff}
+.compare h2{color:var(--gold)}
+.late{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:12px;padding:10px 14px;background:#fff8e6;color:var(--ink);border-left:7px solid var(--gold);font-weight:700}
+.late span{color:#a8280f}
+table.vs{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;line-height:1.45}
+.vs th,.vs td{padding:8px 6px;border-bottom:1px solid #3c635e;text-align:left;vertical-align:top}.vs th{font-weight:400;color:#d5e4e1;width:27%}
+.vs thead th{color:#fff;font-weight:700}.vs td:last-child,.vs thead th:last-child{color:#ffdf93;font-weight:700}
+.compare .btn{margin-top:14px;background:var(--gold);color:#0a2f2b;font-size:17px}.compare .btn:hover{background:#ffd470}
+.compare .free{margin-top:10px;font-size:15px}.compare .free a{color:#fff;display:inline-block;padding:6px 0}.compare .tip{color:#d5e4e1}
+.rev{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px 32px;align-items:center}
+.rev label{display:block;margin-top:14px;font-weight:700}
+.rev input{font:inherit;font-size:24px;font-weight:700;text-align:right;width:100%;min-height:54px;margin-top:4px;padding:6px 14px;border:2px solid var(--teal);border-radius:8px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+.years{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.year{padding:14px 16px;background:#f2f7f8;border-top:5px solid #8aa3aa}.year.new{border-top-color:var(--teal);background:#dff0f1}
+.year b{display:block;font-size:28px;line-height:1.3;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.year small{display:block;font-size:14px;color:var(--sub)}
+.err{color:#a8280f;font-weight:700;min-height:1.6em;margin-top:4px;font-size:14px}
+.rev .tip{grid-column:1/-1;margin:0}
+footer{margin-top:24px;font-size:14px;color:var(--sub);display:grid;gap:4px}
+/* A4 한 장. 화면과 인쇄가 같은 모양을 쓴다 */
+#frame{overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 8px 26px rgba(23,49,59,.14)}
+#paper{width:210mm;min-height:297mm;padding:14mm 13mm;background:#fff;color:#17212b;font:9.6pt/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#paper table{border-collapse:collapse}
+.d-head{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4mm;border-bottom:.7mm solid var(--teal)}
+.d-title{font-size:25pt;font-weight:700;line-height:1.15;letter-spacing:.04em;white-space:pre}
+.d-meta th{padding:.3mm 4mm .3mm 0;text-align:left;color:#4d5a66;font-size:8.8pt}.d-meta td{padding:.3mm 0;font-size:9.4pt}
+.d-parties{display:grid;grid-template-columns:minmax(0,1fr) 100mm;gap:7mm;margin-top:6mm}
+.d-client{font-size:15pt;font-weight:700;line-height:1.35;padding-bottom:1.6mm;margin-bottom:2mm!important;border-bottom:.3mm solid #17212b}.d-client small{font-size:10pt;font-weight:400}
+.d-to b{display:inline-block;min-width:16mm;color:#4d5a66;font-size:8.8pt}.d-lead{padding-top:3mm}
+.d-party{width:100%;font-size:9pt;align-self:start}.d-party th,.d-party td{border:.25mm solid #9aa7b2;padding:1.5mm 2mm;text-align:left}.d-party th{background:#eef3f3;text-align:center;white-space:nowrap;width:16mm}.d-party .d-side{width:7mm;padding:1mm;line-height:1.7;background:var(--teal);color:#fff}
+.d-sum{display:flex;align-items:center;gap:5mm;margin-top:6mm;padding:3mm 4mm;background:#e6f3f4;border:.35mm solid var(--teal)}
+.d-sum b{color:var(--teal-dark)}.d-text{font-size:11.5pt;font-weight:700;flex:1}.d-won{font-size:14pt;font-weight:700;text-align:right}.d-won small{display:block;font-size:8pt;font-weight:400;color:#4d5a66;line-height:1.2}
+.d-items{width:100%;margin-top:5mm;table-layout:fixed}.d-items th{background:#eef3f3;border-top:.5mm solid #17212b;border-bottom:.3mm solid #17212b;padding:2mm 1.5mm;font-size:9pt}
+.d-items td{border-bottom:.2mm solid #c3ccd4;padding:2mm;height:8.8mm}.d-items .num{text-align:right}.d-items .mid{text-align:center}.d-items td+td,.d-items th+th{border-left:.2mm solid #dbe1e6}
+.d-foot{display:grid;grid-template-columns:minmax(0,1fr) 76mm;gap:7mm;margin-top:4mm}.d-foot b{font-size:8.8pt;color:#4d5a66}
+.d-total{width:100%;align-self:start}.d-total th{text-align:left;padding:1.5mm 2.5mm;font-weight:400;color:#4d5a66;border-bottom:.2mm solid #c3ccd4}.d-total td{text-align:right;padding:1.5mm 2.5mm;border-bottom:.2mm solid #c3ccd4}
+.d-total tr:last-child :is(th,td){font-size:12pt;font-weight:700;color:#17212b;border-top:.4mm solid #17212b;border-bottom:.4mm solid #17212b}
+.d-note{margin-top:7mm;padding-top:2.5mm;border-top:.2mm solid #c3ccd4;font-size:8pt;color:#4d5a66}
+@media(max-width:860px){
+  main{padding:20px 14px 44px}.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"result" "paper" "compare";grid-template-rows:none;gap:16px}
+  .box{padding:17px 16px}.rev{grid-template-columns:minmax(0,1fr);margin-top:16px}
+}
+@media(max-width:460px){.years{grid-template-columns:minmax(0,1fr);gap:10px}}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}main{max-width:none;padding:0}
+  main>*:not(.grid),.result,.compare{display:none!important}
+  .grid{display:block;margin:0}#frame{border:0;box-shadow:none;overflow:visible;height:auto!important}
+  #paper{zoom:1!important;min-height:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>견적서 한 장, 누르면 바로 A4로 나옵니다</h1>
+  <p class="lead">유료 정식판을 판매하는 제작자의 체험 페이지입니다. 거래처와 금액은 모두 가상이고, 회원 가입이나 이메일 입력은 없습니다.</p>
+
+  <div class="grid">
+    <section class="box result" aria-labelledby="h-result">
+      <h2 id="h-result">가나상사에 보내는 견적서</h2>
+      <dl class="sum">
+        <div><dt>공급가액</dt><dd id="supply"></dd></div>
+        <div><dt>부가세 10%</dt><dd id="vat"></dd></div>
+        <div class="total"><dt>합계</dt><dd id="total"></dd></div>
+      </dl>
+      <button type="button" id="print">A4 인쇄·PDF 미리보기</button>
+      <p class="tip">인쇄 창에서 프린터를 PDF로 저장으로 바꾸면 파일로 남습니다.</p>
+    </section>
+
+    <section class="papers" aria-label="견적서 미리보기"><div id="frame"><div id="paper"></div></div></section>
+
+    <section class="box compare" aria-labelledby="h-compare">
+      <h2 id="h-compare">보낸 뒤 입금까지 챙기신다면</h2>
+      <p class="late">마바카페 550,000원 <span>41일 지남</span></p>
+      <p class="tip">정식판 미수금 대장에 나오는 가상 예제입니다.</p>
+      <table class="vs">
+        <thead><tr><th scope="col">구분</th><th scope="col">무료 체험판</th><th scope="col">정식판</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">문서</th><td>견적서</td><td>견적서, 거래명세서, 청구서</td></tr>
+          <tr><th scope="row">품목</th><td>5줄까지</td><td>줄 수 제한 없음</td></tr>
+          <tr><th scope="row">저장</th><td>창을 닫으면 비워짐</td><td>거래처와 문서 저장, 백업</td></tr>
+          <tr><th scope="row">미수금</th><td>없음</td><td>기한과 잔액을 한 표로</td></tr>
+          <tr><th scope="row">가격</th><td>0원</td><td>12,900원</td></tr>
+        </tbody>
+      </table>
+      <a class="btn" href="https://ctee.kr/item/store/136120" rel="noopener noreferrer">정식판 12,900원 자세히 보기</a>
+      <p class="free"><a href="https://ctee.kr/item/store/136128" rel="noopener noreferrer">무료 체험판으로 내 견적서 쓰기</a></p>
+      <p class="tip">판매자 정보와 환불 안내는 크티 상품 페이지에 있습니다.</p>
+    </section>
+  </div>
+
+  <section class="box rev" aria-labelledby="h-rev">
+    <div>
+      <h2 id="h-rev">통장에 남길 금액으로 청구액 구하기</h2>
+      <label for="target">받고 싶은 실수령액(원)</label>
+      <input id="target" inputmode="numeric" autocomplete="off" maxlength="17" value="3,000,000" aria-describedby="err">
+      <p class="err" id="err" role="status"></p>
+    </div>
+    <div class="years">
+      <div class="year"><small>2026년에 받을 때 예상 청구액</small><b id="g3"></b><small id="w3"></small></div>
+      <div class="year new"><small>2027년에 받을 때 예상 청구액</small><b id="g2"></b><small id="w2"></small></div>
+    </div>
+    <p class="tip">프리랜서 일반 사업소득의 원천징수율로 계산한 참고용 추정입니다. 의료보건 용역, 보험 모집, 방문판매, 음료품 계약배달 가운데 법령상 요건에 드는 소득은 2027년에도 3.3%입니다. 소액부징수는 따지지 않습니다. 실제 금액은 지급하는 쪽의 신고 기준을 따릅니다.</p>
+  </section>
+
+  <footer>
+    <p>입력한 금액은 브라우저 안에서만 계산되고 저장되거나 전송되지 않습니다.</p>
+    <p>견적서는 세금계산서나 현금영수증을 대신하지 않으며, 계산 결과는 세무 대리나 법률 자문이 아닙니다.</p>
+    <p>이 페이지와 도구는 대부분 AI 도구를 활용해 만들었습니다.</p>
+  </footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const won = n => n.toLocaleString('ko-KR') + '원', comma = n => n.toLocaleString('ko-KR');
+  const MAX = 1e12;
+
+  // 아래 세 함수와 1조 원 한도는 BILL-KIT v1.4 engine.js를 따른다
+  function withholding(gross, rate) {
+    const incomeTax = Math.floor(gross * rate / 1000) * 10;
+    const localTax = Math.floor(incomeTax / 100) * 10;
+    return { withheld: incomeTax + localTax, net: gross - incomeTax - localTax };
+  }
+  function reverseNet(target, rate) {
+    if (target > withholding(MAX, rate).net) return null;
+    let gross = Math.max(target, Math.floor((target - 21) / (1 - rate * 0.011)) - 1);
+    while (withholding(gross, rate).net < target) gross++;
+    return Object.assign({ gross }, withholding(gross, rate));
+  }
+  function koreanAmount(n) {
+    const digits = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], small = ['', '십', '백', '천'], big = ['', '만', '억', '조'];
+    let rest = n, out = '';
+    for (let g = 0; rest > 0; g++, rest = Math.floor(rest / 10000)) {
+      let part = '';
+      String(rest % 10000).split('').reverse().forEach((d, i) => { if (d !== '0') part = digits[+d] + small[i] + part; });
+      if (part) out = part + big[g] + out;
+    }
+    return out;
+  }
+
+  const lines = [['로고 디자인', '시안 3종', 1, 800000], ['명함 디자인', '앞뒤 양면', 2, 150000], ['인쇄 감리', '1일', 1.5, 120000]];
+  const supply = lines.reduce((sum, l) => sum + l[2] * l[3], 0), vat = Math.floor(supply / 10), total = supply + vat;
+  $('supply').textContent = won(supply); $('vat').textContent = won(vat); $('total').textContent = won(total);
+
+  const rows = lines.map((l, i) => `<tr><td class="mid">${i + 1}</td><td>${l[0]}</td><td>${l[1]}</td><td class="num">${l[2]}</td><td class="num">${comma(l[3])}</td><td class="num">${comma(l[2] * l[3])}</td></tr>`);
+  while (rows.length < 10) rows.push('<tr>' + '<td></td>'.repeat(6) + '</tr>');
+  $('paper').innerHTML = `
+<div class="d-head"><p class="d-title">견 적 서</p><table class="d-meta"><tbody><tr><th>문서번호</th><td>Q-2027-0001</td></tr><tr><th>발행일</th><td>2027년 1월 5일</td></tr><tr><th>유효기간</th><td>2027년 2월 4일까지</td></tr></tbody></table></div>
+<div class="d-parties"><div class="d-to"><p class="d-client">가나상사 <small>귀하</small></p><p><b>담당</b> 이가나 팀장</p><p><b>주소</b> 서울시 예시구 가나길 5</p><p class="d-lead">아래와 같이 견적합니다.</p></div>
+<table class="d-party"><tbody><tr><th class="d-side" rowspan="3">공<br>급<br>자</th><th>상호</th><td>예시디자인스튜디오</td><th>성명</th><td>홍길동 (인)</td></tr><tr><th>주소</th><td colspan="3">서울시 예시구 예시로 12, 3층</td></tr><tr><th>업태</th><td>서비스업</td><th>종목</th><td>시각디자인</td></tr></tbody></table></div>
+<div class="d-sum"><b>견적금액</b><span class="d-text">일금 ${koreanAmount(total)}원정</span><span class="d-won">₩${comma(total)}<small>부가세 포함</small></span></div>
+<table class="d-items"><colgroup><col style="width:11mm"><col><col style="width:26mm"><col style="width:20mm"><col style="width:31mm"><col style="width:33mm"></colgroup><thead><tr><th>번호</th><th>품목</th><th>규격</th><th>수량</th><th>단가</th><th>공급가액</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+<div class="d-foot"><div><b>비고</b><p>시안 수정은 두 번까지 포함입니다. 인쇄비는 따로 정산합니다.</p></div><table class="d-total"><tbody><tr><th>공급가액</th><td>${comma(supply)}</td></tr><tr><th>부가세</th><td>${comma(vat)}</td></tr><tr><th>합계</th><td>${comma(total)}</td></tr></tbody></table></div>
+<div class="d-note"><p>가상의 거래처와 금액으로 만든 합성 예제입니다.</p><p>견적서는 거래 내용을 알리는 문서이며 세금계산서나 현금영수증을 대신하지 않습니다.</p></div>`;
+
+  // 종이 폭(210mm)을 미리보기 칸에 맞춰 줄인다
+  const paperWidth = 210 / 25.4 * 96;
+  const fit = () => { $('paper').style.zoom = $('frame').clientWidth / paperWidth; };
+  new ResizeObserver(fit).observe($('frame'));
+  fit();
+  $('print').addEventListener('click', () => window.print());
+
+  function reverse() {
+    const raw = $('target').value.trim(), target = /^(\d+|\d{1,3}(,\d{3})+)$/.test(raw) ? Number(raw.replace(/,/g, '')) : 0;
+    $('err').textContent = target ? '' : '1원 이상의 숫자로 적어 주세요. 쉼표는 30,000처럼 세 자리마다 넣습니다.';
+    $('target').setAttribute('aria-invalid', !target);
+    [3, 2].forEach(rate => {
+      const r = target ? reverseNet(target, rate) : null;
+      $('g' + rate).textContent = r ? won(r.gross) : target ? '한도 초과' : '금액 없음';
+      $('w' + rate).textContent = r ? `예상 원천징수액 ${won(r.withheld)} (${rate}.${rate}%)` : target ? '청구액 한도는 1조 원입니다.' : '';
+    });
+    return target;
+  }
+  $('target').addEventListener('change', () => { const n = reverse(); if (n) $('target').value = comma(n); });
+  $('target').addEventListener('input', reverse);
+  reverse();
+})();
+</script>
+</body>
+</html>
