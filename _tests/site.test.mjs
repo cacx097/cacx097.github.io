@@ -335,12 +335,12 @@ const gameScripts = {
 const loaders = Object.entries(gameScripts).map(([file, [src]]) => posix.join(posix.dirname(file), src))
 const sri = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 
-test('결맞춤 3D 2.1.1은 지정한 실행본과 글꼴, 저작권 고지, 공유 사진만 담고 하위 경로 안에서 실행한다', () => {
+test('결맞춤 3D 2.1.2는 지정한 실행본과 글꼴, 저작권 고지, 공유 사진만 담고 하위 경로 안에서 실행한다', () => {
   const page = pages[orbit]
   assert.deepEqual(readdirSync('facet-orbit').sort(), [
     'FONT-LICENSES.txt', 'THREE-LICENSE.txt', 'fonts.css', 'index.html', 'orbit.js', 'share.jpg', 'style.css',
   ])
-  assert.equal(page.schema[0].softwareVersion, '2.1.1')
+  assert.equal(page.schema[0].softwareVersion, '2.1.2')
   assert.deepEqual(meta(page, 'og:image'), [base + 'facet-orbit/share.jpg'])
   assert.equal(readFileSync('facet-orbit/share.jpg').readUInt16BE(0), 0xffd8)
   assert.deepEqual(tags(page, 'link').filter(l => l.rel === 'stylesheet').map(l => l.href), ['fonts.css', 'style.css'])
@@ -348,14 +348,14 @@ test('결맞춤 3D 2.1.1은 지정한 실행본과 글꼴, 저작권 고지, 공
   assert.equal(tags(page, 'base').length, 0)
   const csp = tags(page, 'meta').find(m => m['http-equiv'] === 'Content-Security-Policy').content
   assert.match(csp, /^default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; font-src data:; style-src 'self'; script-src( 'sha256-[A-Za-z0-9+/]{43}='){2}$/)
-  // 416e69e1의 실행본과 비교한다. 두 인라인 스타일만 각각 SVG 색과 CSS 자동 열로 옮겼다.
+  // 6d4f95ce의 실행본과 비교한다. 두 인라인 스타일만 각각 SVG 색과 CSS 자동 열로 옮겼다.
   const js = read('facet-orbit/orbit.js')
   assert.doesNotMatch(js, / style=|h5sdk\.onestore\.net|\b(?:fetch|sendBeacon|WebSocket|XMLHttpRequest|EventSource|import)\s*\(/)
   const original = js.replace('viewBox="-72 -72 144 144" color="', 'viewBox="-72 -72 144 144" style="--gem:')
     .replace(`ad(e)+'<div class="actions">`,
       `ad(e).replace('class="figures"','class="figures" style="grid-template-columns:repeat('+e.length+',1fr)"')+'<div class="actions">`)
   assert.equal(createHash('sha256').update(original).digest('hex'),
-    '559c0493a7f29b6c38aa743766d90b45ce938421a5297ad2b7611a49bb1048fb')
+    '0984c506a4d2b5d399c0451586e20c56ca54519a8069f6265a8203985742dfd7')
   assert.equal(createHash('sha256').update(publicSource('facet-orbit/THREE-LICENSE.txt')).digest('hex'),
     'bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601')
 })

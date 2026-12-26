@@ -1,4 +1,6 @@
 """결맞춤 3D 하위 경로 실플레이. python -B -X utf8 _tests/facet_orbit.py"""
+import json
+
 from playwright.sync_api import expect, sync_playwright
 
 from chromium import ORIGIN, errors, g4, inspect, local, watch
@@ -37,6 +39,8 @@ def play(browser, width, height):
         press = page.tap if mobile else page.click
         page.goto(URL)
         page.wait_for_selector('#begin:not(:empty)')
+        schema = json.loads(page.locator('script[type="application/ld+json"]').text_content())
+        assert schema['softwareVersion'] == '2.1.2'
         page.evaluate('document.fonts.ready')
         assert page.evaluate('[innerWidth,innerHeight]') == [width, height]
         assert page.inner_text('#relic') == '십육면체 기어 코어'
@@ -94,10 +98,12 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, args=[
             '--mute-audio', '--disable-background-networking', '--enable-unsafe-swiftshader'])
-        print('Chromium', browser.version)
-        for size in ((360, 780), (390, 844), (1280, 720)):
-            play(browser, *size)
-        browser.close()
+        try:
+            print('Chromium', browser.version)
+            for size in ((360, 780), (390, 844), (1280, 720)):
+                play(browser, *size)
+        finally:
+            browser.close()
     assert not errors, errors
-    # 위에서 원본 2.1.1과 대조한 일일 모드 고유명과 첫 판의 연쇄 배수 표기.
+    # 위에서 원본과 대조한 일일 모드 고유명과 첫 판의 연쇄 배수 표기.
     g4(preserve=('오늘의 유물', '×9'))
