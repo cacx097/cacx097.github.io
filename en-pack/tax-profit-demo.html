@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-VE8ZCbOw73Wrkg1Vyw4HX1CmI7GwGdLh6PnFP7HyO0g='; script-src 'sha256-vqL9FXms0cXzFaz1wOeGA1kHxvgDecJ+tlZLzhiSgYw=' 'sha256-xXHgTpLwVVCdsW2h+uf0zUMSIzpWeuqVNjL6wef2uBM='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-pfx5QRW5FnbAWfc2/hzgfXYNoO8ysxWHAgxS9ss0KIs='; script-src 'sha256-vqL9FXms0cXzFaz1wOeGA1kHxvgDecJ+tlZLzhiSgYw=' 'sha256-JCTdagvCRHKFd+m+sOnOVp5V5MmJls3c5unX1ZuFls8='">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freelance Tax &amp; Profit Desk | Free demo</title>
@@ -32,6 +32,7 @@ svg{flex:none;vertical-align:middle}main:focus{outline:none}
 .wrap{width:min(1140px,90%);margin:auto}
 header,.row,.brand,nav,.primary,.buy,.line,.offline,.live,.quiet,.label,.actions,.mark{display:flex;align-items:center;gap:9px}
 header,.row{justify-content:space-between}header{min-height:82px}
+header a,footer a{display:flex;align-items:center;min-height:44px}
 .brand{font-size:21px;font-weight:750;letter-spacing:-.05em;white-space:nowrap}
 nav{gap:32px;font-size:15px;font-weight:600;color:#49465b}
 .offline{font-size:14px;color:#49465b;font-weight:600;gap:7px}
@@ -149,6 +150,7 @@ function resetInputs() {
   refresh()
 }
 panel.addEventListener('input', refresh)
+window.addEventListener('pageshow', refresh)
 byId('reset').addEventListener('click', resetSample)
 function resetSample() { resetInputs() }
 function refresh() {

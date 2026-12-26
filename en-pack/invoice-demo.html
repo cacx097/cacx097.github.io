@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-dyyyDqhAOmOCo6jEdTi0TDg8ncgCYRbzBhop+VHGsM0='; script-src 'sha256-J4xPHFvOuPF9RFRwk6WRB9xWZC0cRiV+r9oETcXZqpg=' 'sha256-uzgT4Jf2ltg+vVDAWlG3+2/r/Sfts2PjgZR3cF8su4w='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-EgcA0W/B7NrL8yeLBi+JoSNIvg0zCtDv+Ev2VgoTI0o='; script-src 'sha256-J4xPHFvOuPF9RFRwk6WRB9xWZC0cRiV+r9oETcXZqpg=' 'sha256-LU/L/yHk8uUtTpooSJdeGlcMtS3DtQjB9z8mhNx5Ou8='">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Invoice to Paid Desk | Free demo</title>
@@ -32,6 +32,7 @@ svg{flex:none;vertical-align:middle}main:focus{outline:none}
 .wrap{width:min(1140px,90%);margin:auto}
 header,.row,.brand,nav,.primary,.buy,.line,.offline,.live,.quiet,.label,.actions,.mark{display:flex;align-items:center;gap:9px}
 header,.row{justify-content:space-between}header{min-height:82px}
+header a,footer a{display:flex;align-items:center;min-height:44px}
 .brand{font-size:21px;font-weight:750;letter-spacing:-.05em;white-space:nowrap}
 nav{gap:32px;font-size:15px;font-weight:600;color:#49465b}
 .offline{font-size:14px;color:#49465b;font-weight:600;gap:7px}
@@ -147,6 +148,7 @@ function resetInputs() {
   refresh()
 }
 panel.addEventListener('input', refresh)
+window.addEventListener('pageshow', refresh)
 byId('reset').addEventListener('click', resetSample)
 const invoice = byId('invoice'), paid = byId('paid'), due = byId('due')
 function localDay() {

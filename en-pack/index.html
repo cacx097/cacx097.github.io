@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-/C9shrj5j5voAF6V8YiCe2/DzXAVJt9vu+xjRZnVN08='; script-src 'sha256-wTfVCKe8I63RiPWz0z6DcEdgBsqV1LJw+GGBG5fs4RU=' 'sha256-1wbQs6R9LmERRR9sgtwFom5B69sHDEIL3+P8IYDP3UA='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-bnc40YRiuJ31fV7dMIuQam21muhxwZWqR0pDgK0juI4='; script-src 'sha256-wTfVCKe8I63RiPWz0z6DcEdgBsqV1LJw+GGBG5fs4RU=' 'sha256-faCr+zwNKsn83qaKTKSlyX+MQaU+OHZQgM3H47B5kGI='">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freelance Desks | Try three offline tools</title>
@@ -33,6 +33,7 @@ svg{flex:none;vertical-align:middle}main:focus{outline:none}
 .wrap{width:min(1140px,90%);margin:auto}
 header,.row,.brand,nav,.primary,.buy,.line,.offline,.live,.quiet,.label,.actions,.mark{display:flex;align-items:center;gap:9px}
 header,.row{justify-content:space-between}header{min-height:82px}
+header a,footer a{display:flex;align-items:center;min-height:44px}
 .brand{font-size:21px;font-weight:750;letter-spacing:-.05em;white-space:nowrap}
 nav{gap:32px;font-size:15px;font-weight:600;color:#49465b}
 .offline{font-size:14px;color:#49465b;font-weight:600;gap:7px}
@@ -102,7 +103,8 @@ article .row:last-child{margin-top:auto;border-top:1px solid var(--line);padding
 @media(max-width:860px){.hero{grid-template-columns:1.2fr 1fr}.hero .label{font-size:12px;gap:8px}.label .live{font-size:11px;padding-right:8px}.hero .actions{gap:8px}.hero .primary{font-size:14px}.intro{padding-left:21px}.cards{grid-template-columns:1fr}.cards article{display:grid;grid-template-columns:1fr auto}.cards article>*{grid-column:1/-1}.cards .row:last-child{padding:0;border:0}.offline{display:none}}
 @media(max-width:720px){.hero,.columns{grid-template-columns:minmax(0,1fr)}.intro{padding:28px 24px 0}.desk{width:min(100%,385px);margin:10px auto 15px;font-size:12px}.hero h1{font-size:clamp(34px,8.9vw,48px);margin:17px 0 13px}.hero .actions{gap:18px}.hero .primary{font-size:15px;padding:12px 15px}.calculator{margin:17px 0;gap:12px}.step input{width:60px}.rate{width:120px}.sectionhead{align-items:start;flex-direction:column;gap:6px}.sectionhead p{font-size:14px}section:not(.hero){padding-top:30px}section:not(.hero) h2{font-size:28px}#details .columns{gap:22px;padding:21px}nav a:last-child{display:none}.hero{border-radius:22px}.hero:before{mask-image:linear-gradient(transparent 33%,black 90%)}}
 @media(max-width:480px){nav{font-size:14px;gap:13px}.hero .actions{gap:7px;justify-content:space-between}.hero .primary{font-size:14px;padding:12px;gap:6px}.hero .label{font-size:12px}.intro{padding-inline:19px}.hero small{font-size:12px}.hero .buy{font-size:13px}.step input{width:55px}.step button{width:40px}.calculator{gap:9px}.rate{width:116px}.intro>p:not(.error){font-size:15px}.clip{border-width:2px}.cards,.columns{margin-top:16px}}
-@media(max-width:375px){nav a:nth-child(2){display:none}.hero .actions{gap:3px}.intro{padding-inline:15px}.hero .primary{padding:12px 9px}.hero .primary svg{display:none}.step button{width:36px}.step input{width:50px}.calculator{gap:7px}.rate{width:102px;padding-inline:7px}.hero .label{font-size:11px}.hero h1{font-size:8.6vw}}
+@media(max-width:400px){.hero .primary svg{display:none}}
+@media(max-width:375px){nav a:nth-child(2){display:none}.hero .actions{gap:3px}.intro{padding-inline:15px}.hero .primary{padding:12px 9px}.step button{width:36px}.step input{width:50px}.calculator{gap:7px}.rate{width:102px;padding-inline:7px}.hero .label{font-size:11px}.hero h1{font-size:8.6vw}}
 .keep{white-space:nowrap}
 #preview[aria-disabled=true]{opacity:.55;cursor:default}
 @media(min-width:1031px){.intro{padding-block:36px}.desk{margin-right:20px}section:not(.hero){padding-top:36px}}
@@ -132,7 +134,7 @@ article .row:last-child{margin-top:auto;border-top:1px solid var(--line);padding
       <div><label for="rate">Hourly rate</label><div class="rate"><span>$</span><input id="rate" type="number" inputmode="decimal" value="120" required min="0.01" max="9999" step="0.01"></div></div>
     </div>
     <p class="error" role="alert" id="error"></p>
-    <div class="actions"><a id="preview" class="primary" href="change-order-demo.html#preview"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M14 2H5v20h14V7l-5-5zM14 2v6h5M9 12h6M9 16h5"/></svg>Preview signed PDF</a><a class="buy" href="https://cacx.gumroad.com/l/client-scope-change-order-desk" target="_blank" rel="noopener noreferrer">Get it for $19 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <div class="actions"><a id="preview" class="primary" href="change-order-demo.html#preview"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M14 2H5v20h14V7l-5-5zM14 2v6h5M9 12h6M9 16h5"/></svg>Preview change order PDF</a><a class="buy" href="https://cacx.gumroad.com/l/client-scope-change-order-desk" target="_blank" rel="noopener noreferrer">Get it for $19 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
     <small>Sample signatures only. No login, install or upload.</small>
   </div>
   <div class="desk" aria-hidden="true">
@@ -202,11 +204,11 @@ article .row:last-child{margin-top:auto;border-top:1px solid var(--line);padding
     <article><div class="row"><span class="live">Live</span><strong>$39 once</strong></div><h3>Solo Business OS Bundle</h3>
       <p>Four products for one person. Invoice to Paid and Tax &amp; Profit come with the Pro pricing and launch kits. The kits also need a spreadsheet app and a text editor. The Change-Order Desk is sold separately.</p>
       <a class="primary" href="https://cacx.gumroad.com/l/solo-business-os-bundle" target="_blank" rel="noopener noreferrer">View $39 bundle on Gumroad <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 18 18 6M7 6h11v11"/></svg></a></article>
-    <article><div class="row"><span class="soon">Coming Jan 4</span><strong>Planned price $59</strong></div><h3>Ultimate Freelance Operations Suite</h3>
+    <article><div class="row"><span class="soon">Not yet available</span><strong>Planned price $59</strong></div><h3>Ultimate Freelance Operations Suite</h3>
       <p>Get the three desks you can try here plus the three below. All six run separately. Both bundles include the same invoicing and tax desks.</p>
-      <p>Planned for January 4, 2027. No preorders.</p></article>
+      <p>No preorders.</p></article>
   </div>
-  <h2 id="upcoming">Coming Jan 4</h2>
+  <h2 id="upcoming">Coming next</h2>
   <div class="cards future" role="group" aria-labelledby="upcoming">
     <article><h3>Client Retainer &amp; Utilization Desk</h3><p>Track a monthly allowance and decide which extra hours to bill.</p></article>
     <article><h3>Client Pipeline &amp; Follow-Up Desk</h3><p>See which leads need a reply and how many hours you can offer.</p></article>
@@ -250,6 +252,7 @@ function bump(step) {
 byId('more').addEventListener('click', () => bump(1))
 byId('less').addEventListener('click', () => bump(-1))
 for (const field of [hours, rate]) field.addEventListener('input', refresh)
+window.addEventListener('pageshow', refresh)
 refresh()
 </script>
 </body>

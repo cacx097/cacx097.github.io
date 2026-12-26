@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-hey7CNKCaw/WopYFK4Ofb/u3tVTZg2y/Mm7qFVAelJ0='; script-src 'sha256-9hJ8UMxu1krFIQ8CeUc9s6mNiEKp3VX0omyMFa2aaT0=' 'sha256-/WQGYAPEseAwiMWBfeCRo3NiIj2YMYJfK2gFoxmzk7M='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-FfPOmlfKQPMEYIj27xTtC97+l+5Eiyx5yvZkfgKRW8k='; script-src 'sha256-9hJ8UMxu1krFIQ8CeUc9s6mNiEKp3VX0omyMFa2aaT0=' 'sha256-RXz6J1FWJ3ycM0Nk0GjZL2Upe4dxt/PIZUKDsNFMUPk='">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client Scope &amp; Change-Order Desk | Free demo</title>
@@ -32,6 +32,7 @@ svg{flex:none;vertical-align:middle}main:focus{outline:none}
 .wrap{width:min(1140px,90%);margin:auto}
 header,.row,.brand,nav,.primary,.buy,.line,.offline,.live,.quiet,.label,.actions,.mark{display:flex;align-items:center;gap:9px}
 header,.row{justify-content:space-between}header{min-height:82px}
+header a,footer a{display:flex;align-items:center;min-height:44px}
 .brand{font-size:21px;font-weight:750;letter-spacing:-.05em;white-space:nowrap}
 nav{gap:32px;font-size:15px;font-weight:600;color:#49465b}
 .offline{font-size:14px;color:#49465b;font-weight:600;gap:7px}
@@ -149,7 +150,7 @@ dialog::backdrop{background:#1511289c}
     <div class="row detail "><span>Original fee</span><strong id="original">$2,400.00</strong></div>
     <div class="row detail "><span>Extra business days</span><strong id="delay">2</strong></div>
     <div class="row detail final"><span>New project total</span><strong id="newTotal">$2,760.00</strong></div>
-    <button class="primary" id="preview"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M14 2H5v20h14V7l-5-5zM14 2v6h5M9 12h6M9 16h5"/></svg>Preview signed PDF</button>
+    <button class="primary" id="preview"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M14 2H5v20h14V7l-5-5zM14 2v6h5M9 12h6M9 16h5"/></svg>Preview change order PDF</button>
     <p class="hint">Sample signatures only. The full desk prints blank signature lines for both parties to sign separately.</p>
   </section>
 </div>
@@ -200,6 +201,7 @@ function resetInputs() {
   refresh()
 }
 panel.addEventListener('input', refresh)
+window.addEventListener('pageshow', refresh)
 byId('reset').addEventListener('click', resetSample)
 const changes = byId('changes'), dialog = document.querySelector('dialog')
 const items = () => Array.from(changes.children)

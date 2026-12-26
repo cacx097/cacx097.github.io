@@ -15,6 +15,51 @@ def expect(page, **expected):
         assert actual == value, (page.url, name, actual, value)
 
 
+def controls(page):
+    links = page.locator('header a:visible, footer a:visible').evaluate_all(
+        'links => links.map(a => [a.innerText, a.getBoundingClientRect().height])')
+    assert len(links) >= 3 and all(height >= 44 for _, height in links), (page.url, links)
+    if page.locator('#preview').count():
+        expect(page, preview='Preview change order PDF')
+        assert 'Sample signatures only.' in page.inner_text('main')
+
+
+def back_navigation(browser, cached):
+    with browser.new_context(viewport=dict(width=390, height=844), locale='en-US',
+                             is_mobile=True, has_touch=True, service_workers='block') as ctx:
+        ctx.route('**/*', local)
+        ctx.add_init_script("addEventListener('pageshow', e => { window.fromBFCache = e.persisted })")
+        page = watch(ctx, ORIGIN)
+
+        def round_trip(document, field, value, **expected):
+            url = ORIGIN + '/en-pack/' + document
+            page.goto(url)
+            page.fill(field, value)
+            if document == 'index.html':
+                page.click('#preview')
+                page.wait_for_selector('dialog[open]')
+                expect(page, pdfFee='$840.00', pdfTotal='$3,240.00')
+            else:
+                page.click('header .buy')
+                page.wait_for_selector('#headline')
+            # 캐시 복원 때는 load가 다시 오지 않는다. 두 경로 모두 실제 pageshow를 기다린다.
+            page.go_back(wait_until='commit')
+            assert page.url == url, page.url
+            page.wait_for_function('cached => window.fromBFCache === cached', arg=cached)
+            inspect(page, document + ' 뒤로 가기')
+            assert page.input_value(field) == value, (document, field, page.input_value(field))
+            expect(page, **expected)
+
+        round_trip('index.html', '#hours', '7', fee='$840', work='7 h at $120', amount='$840.00')
+        assert page.get_attribute('#preview', 'href') == 'change-order-demo.html#preview/7/120'
+        round_trip('change-order-demo.html', '.hours', '7', total='$840.00', newTotal='$3,240.00',
+                   pdfFee='$840.00', pdfTotal='$3,240.00')
+        round_trip('invoice-demo.html', '#paid', '700', received='$700.00', balance='$100.00',
+                   overdue='$100.00', action='Record $100.00 payment')
+        round_trip('tax-profit-demo.html', '#hours', '25', hourly='$80.00', profit='$2,000.00')
+        print('뒤로 가기 4건 일치, pageshow.persisted =', cached)
+
+
 def pdf(page, amount, total, lines, size):
     assert page.locator('dialog[open]').count() == 1
     assert page.locator('.signatures svg').count() == 2
@@ -145,8 +190,11 @@ def run(browser, width, height, offline):
         page.goto(hub if offline else origin + '/en-pack/')
         assert page.evaluate('navigator.onLine') != offline
         inspect(page, '허브')
+        controls(page)
         assert page.locator('.future article').count() == 3
-        expect(page, upcoming='Coming Jan 4')
+        expect(page, upcoming='Coming next')
+        assert page.inner_text('#bundles .soon') == 'Not yet available'
+        assert page.inner_text('#bundles .columns article:last-child p:last-child') == 'No preorders.'
         assert 'Planned price $59' in page.inner_text('#bundles')
         assert '$39 once' in page.inner_text('#bundles')
         assert page.locator('.future a, #bundles article:nth-child(2) a').count() == 0
@@ -166,6 +214,7 @@ def run(browser, width, height, offline):
             page.locator('.try').nth(i).click()
             page.wait_for_selector('.panel')
             inspect(page, page.title())
+            controls(page)
             assert page.locator('.offer a').count() == 1
             if offline and action:
                 action(page)
@@ -189,11 +238,20 @@ def run(browser, width, height, offline):
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, args=['--mute-audio', '--disable-background-networking'])
+        args = ['--mute-audio', '--disable-background-networking']
+        browser = pw.chromium.launch(headless=True, args=args)
         print('Chromium', browser.version)
+        back_navigation(browser, cached=False)
         for size in ((390, 844), (1280, 720), (360, 640)):
             for offline in (True, False):
                 run(browser, *size, offline)
+        browser.close()
+        # Headless Shell은 뒤로 가기 캐시를 지원하지 않아 정식 브라우저로 복원 여부를 검사한다.
+        channel = 'chromium' if Path(pw.chromium.executable_path).is_file() else 'chrome'
+        browser = pw.chromium.launch(headless=True, args=args, channel=channel,
+                                     ignore_default_args=['--disable-back-forward-cache'])
+        print(channel, browser.version)
+        back_navigation(browser, cached=True)
         browser.close()
     assert not errors, errors
     g4()
