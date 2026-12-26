@@ -320,15 +320,16 @@ def embedded(browser, width, mode):
         print(f'{width}px 삽입 게임 3종 {mode}, 첫 조작 성공, SDK 요청 {len(calls)}건, 그 외 외부 요청·오류 0')
 
 
-def g4():
+def g4(*, preserve=()):
     env = dict(os.environ, PYTHONPATH=str(ROOT.parent / 'global-writing-guard'))
+    quotes = [arg for text in preserve for arg in ('--preserve', text)]
     failures = []
     with TemporaryDirectory(dir=ROOT / '_tests') as tmp:
         path = Path(tmp) / 'screen.txt'
         for text, name in samples.items():
             path.write_text(text, encoding='utf-8')
             result = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-m', 'gwg', 'check', str(path),
-                                     '--mode', 'public', '--platform', 'generic', '--no-record'],
+                                     '--mode', 'public', '--platform', 'generic', '--no-record', *quotes],
                                     capture_output=True, encoding='utf-8', env=env)
             assert result.stdout, result.stderr
             report = json.loads(result.stdout)

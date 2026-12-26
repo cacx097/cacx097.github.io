@@ -39,7 +39,8 @@ const products = {
   'tax-demo': [136133, 136136],
 }
 const demos = Object.keys(products).map(dir => dir + '/index.html')
-const games = ['odd-shop', 'ipo-ant-tycoon', 'moving-block-puzzle', 'stardust-bakery'].map(dir => dir + '/index.html')
+const orbit = 'facet-orbit/index.html'
+const games = ['odd-shop', 'ipo-ant-tycoon', 'moving-block-puzzle', 'stardust-bakery', 'facet-orbit'].map(dir => dir + '/index.html')
 const collections = ['index.html', 'reel/index.html', hub, enHub]
 const policies = ['privacy.html', 'odd-shop/privacy.html']
 const inventory = [...collections, ...policies, ...games, ...demos, ...enDemos]
@@ -107,7 +108,7 @@ function storeLinks(file) {
 }
 
 function checkHref(file, tag, attrs) {
-  if (isKit(file) && tag === 'link' && attrs.rel === 'icon' && attrs.href === 'data:,') return
+  if ((isKit(file) || file === orbit) && tag === 'link' && attrs.rel === 'icon' && attrs.href === 'data:,') return
   if (tag === 'a' && storeLinks(file).includes(attrs.href)) {
     assert.equal(attrs.rel, 'noopener noreferrer')
     assert.ok(!('ping' in attrs || 'referrerpolicy' in attrs || 'attributionsrc' in attrs))
@@ -129,7 +130,7 @@ test('체험 링크는 오프라인 문서로 왕복하고 상품 주소는 각 
   }
 })
 
-test('영문 체험 3종과 실제 판매 중인 상품만 연결하고 입력을 보관하거나 보내지 않는다', () => {
+test('영문 체험 3종과 실제 판매 중인 상품만 연결하고 입력을 별도 저장소에 기록하거나 보내지 않는다', () => {
   assert.deepEqual(pages[enHub].schema[0].hasPart.map(p => p.url), enDemos.map(file => base + file))
   for (const file of enKits) {
     const links = tags(pages[file], 'a').map(a => a.href)
@@ -197,11 +198,20 @@ test('링크, 조각 주소, 설치 정보, 이미지 크기, 게임과 정책 �
   assert.doesNotMatch(css, /@import|url\(/)
 })
 
+// 배포 의무가 있는 원문에서만 글꼴 저작권자의 고지 한 곳을 구분한다.
+function publicSource(file) {
+  const source = read(file).replaceAll('\r\n', '\n')
+  if (file.replaceAll('\\', '/') !== 'facet-orbit/FONT-LICENSES.txt') return source
+  assert.equal(createHash('sha256').update(source).digest('hex'),
+    'eea1c5835100e42f66325dfaa1f04d8280e2ee172034eb5522c94fe2866eb648')
+  return source.replace('(astigma@astigmatic.com)', '')
+}
+
 test('정적 파일에 개인 연락처, 계좌, 식별번호, 내부 파일 주소를 싣지 않는다', () => {
   const sensitive = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|mailto:|(?:^|\D)01[016789][ .-]?\d{3,4}[ .-]?\d{4}(?!\d)|\b\d{6}-[1-4]\d{6}\b|(?:계좌번호|실명|도로명주소)\s*[:：]|[a-z]:[\\/]users[\\/]|file:\/\/|\/(?:users|home)\/[^/]+\/|localhost:\d+/i
   for (const file of readdirSync('.', { recursive: true })) {
     if (file.startsWith('.') || file.startsWith('_') || !/\.(html|css|js|webmanifest|xml|txt)$/.test(file)) continue
-    assert.equal(sensitive.test(read(file)), false, file)
+    assert.equal(sensitive.test(publicSource(file)), false, file)
   }
 })
 
@@ -325,6 +335,31 @@ const gameScripts = {
 const loaders = Object.entries(gameScripts).map(([file, [src]]) => posix.join(posix.dirname(file), src))
 const sri = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 
+test('결맞춤 3D 2.1.1은 지정한 실행본과 글꼴, 저작권 고지, 공유 사진만 담고 하위 경로 안에서 실행한다', () => {
+  const page = pages[orbit]
+  assert.deepEqual(readdirSync('facet-orbit').sort(), [
+    'FONT-LICENSES.txt', 'THREE-LICENSE.txt', 'fonts.css', 'index.html', 'orbit.js', 'share.jpg', 'style.css',
+  ])
+  assert.equal(page.schema[0].softwareVersion, '2.1.1')
+  assert.deepEqual(meta(page, 'og:image'), [base + 'facet-orbit/share.jpg'])
+  assert.equal(readFileSync('facet-orbit/share.jpg').readUInt16BE(0), 0xffd8)
+  assert.deepEqual(tags(page, 'link').filter(l => l.rel === 'stylesheet').map(l => l.href), ['fonts.css', 'style.css'])
+  assert.deepEqual(tags(page, 'script').filter(s => s.src).map(s => s.src), ['orbit.js'])
+  assert.equal(tags(page, 'base').length, 0)
+  const csp = tags(page, 'meta').find(m => m['http-equiv'] === 'Content-Security-Policy').content
+  assert.match(csp, /^default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; font-src data:; style-src 'self'; script-src( 'sha256-[A-Za-z0-9+/]{43}='){2}$/)
+  // 416e69e1의 실행본과 비교한다. 두 인라인 스타일만 각각 SVG 색과 CSS 자동 열로 옮겼다.
+  const js = read('facet-orbit/orbit.js')
+  assert.doesNotMatch(js, / style=|h5sdk\.onestore\.net|\b(?:fetch|sendBeacon|WebSocket|XMLHttpRequest|EventSource|import)\s*\(/)
+  const original = js.replace('viewBox="-72 -72 144 144" color="', 'viewBox="-72 -72 144 144" style="--gem:')
+    .replace(`ad(e)+'<div class="actions">`,
+      `ad(e).replace('class="figures"','class="figures" style="grid-template-columns:repeat('+e.length+',1fr)"')+'<div class="actions">`)
+  assert.equal(createHash('sha256').update(original).digest('hex'),
+    '559c0493a7f29b6c38aa743766d90b45ce938421a5297ad2b7611a49bb1048fb')
+  assert.equal(createHash('sha256').update(publicSource('facet-orbit/THREE-LICENSE.txt')).digest('hex'),
+    'bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601')
+})
+
 function checkScript(file, source) {
   if (loaders.includes(file)) {
     const statement = "const { createSDK } = await import('" + sdk + "')"
@@ -382,7 +417,7 @@ for (const [file, page] of Object.entries(pages)) {
     for (const [key, values] of Object.entries(directives)) {
       for (const value of values) {
         if (usesSdk && ['script-src', 'connect-src'].includes(key) && value === sdk) continue
-        if (key === 'img-src' && isKit(file)) assert.equal(value, 'data:')
+        if ((key === 'img-src' && isKit(file)) || (file === orbit && ['font-src', 'img-src'].includes(key))) assert.equal(value, 'data:')
         else assert.match(value, /^'(none|self|sha256-[A-Za-z0-9+/]{43}=)'$/)
       }
     }
@@ -407,7 +442,7 @@ for (const [file, page] of Object.entries(pages)) {
       assert.doesNotMatch(read('odd-shop/' + style), /@import|url\s*\(/i)
       assert.deepEqual(directives['font-src'], ["'none'"])
     } else {
-      assert.deepEqual(external.map(s => s.src), gameScripts[file] ?? [])
+      assert.deepEqual(external.map(s => s.src), file === orbit ? ['orbit.js'] : gameScripts[file] ?? [])
       assert.deepEqual(directives['connect-src'] ?? directives['default-src'], usesSdk ? [sdk] : ["'none'"])
       if (usesSdk) {
         assert.ok(directives['script-src'].includes(sdk))
@@ -478,12 +513,21 @@ test('정적 자산과 설명에서 외부 전송 및 내부 주소나 연락처
   for (const [file, page] of Object.entries(pages)) checkStylesheet(file, page.css)
   for (const file of readdirSync('.', { recursive: true })) {
     if (/^[._]|^docs[\\/]/.test(file) || !/\.(html|css|js|webmanifest|xml|txt|svg|json)$/.test(file)) continue
-    const source = read(file).replace(/%40|&#(?:64|x40);|\\u0040/gi, '@')
+    const source = publicSource(file).replace(/%40|&#(?:64|x40);|\\u0040/gi, '@')
     assert.equal(contact.test(source), false, file)
     assert.equal(/(?:127\.0\.0\.1|localhost|0\.0\.0\.0):\d+|\.t3[\\/]|sourceMappingURL=|\/private\//i.test(source), false, file)
     if (file.endsWith('.css')) {
-      assert.equal(/url\(/i.test(source), false, file)
-      checkStylesheet(file.replaceAll('\\', '/'), source)
+      const path = file.replaceAll('\\', '/')
+      let sheet = source
+      if (path === 'facet-orbit/fonts.css') {
+        assert.equal(createHash('sha256').update(source).digest('hex'),
+          '1ee18943fb6aefdb552a4f4bc5c2f3369b11d8bda0ef2440d1eff79ccba03ef1')
+        const embedded = /url\(data:font\/woff2;base64,[A-Za-z0-9+/]+=*\)/g
+        assert.equal(source.match(embedded)?.length, 3)
+        sheet = source.replace(embedded, '')
+      }
+      assert.equal(/url\(/i.test(sheet), false, file)
+      checkStylesheet(path, sheet)
     }
     if (file.endsWith('.js')) checkScript(file.replaceAll('\\', '/'), source)
   }

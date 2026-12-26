@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-bnc40YRiuJ31fV7dMIuQam21muhxwZWqR0pDgK0juI4='; script-src 'sha256-wTfVCKe8I63RiPWz0z6DcEdgBsqV1LJw+GGBG5fs4RU=' 'sha256-faCr+zwNKsn83qaKTKSlyX+MQaU+OHZQgM3H47B5kGI='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-dblh75VUgJZItZg7J4tEHdDsMeuTk79HLVifI5cullc='; script-src 'sha256-wTfVCKe8I63RiPWz0z6DcEdgBsqV1LJw+GGBG5fs4RU=' 'sha256-faCr+zwNKsn83qaKTKSlyX+MQaU+OHZQgM3H47B5kGI='">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freelance Desks | Try three offline tools</title>
@@ -70,7 +70,7 @@ label{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:#4640
 .step,.rate{display:flex;height:46px;align-items:center;box-shadow:0 2px 3px #21126307;background:white;border:1px solid #aba4c1;border-radius:10px}
 .step input,.rate input{appearance:textfield;border:0;background:transparent;padding:0;height:42px;font-size:18px}
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}
-.step input{width:68px;text-align:center}.step button{width:43px;height:44px;border-radius:9px;color:#4c36a7}
+.step input{width:68px;text-align:center}.step button{flex:0 0 44px;height:44px;border-radius:9px;color:#4c36a7}
 .step button:enabled:hover{background:#ece8ff}.rate{padding:0 12px;width:132px;gap:7px;font-size:18px;color:#605979}.rate input{color:var(--ink)}
 .error:not(:empty){max-width:375px;margin:-5px 0 14px}
 .hero .actions{gap:25px}.hero .primary{min-height:50px;font-size:16px;padding:14px 21px}
@@ -102,9 +102,10 @@ article .row:last-child{margin-top:auto;border-top:1px solid var(--line);padding
 @media(max-width:1030px){.intro{padding:31px 0 31px 28px}.hero .actions{gap:14px}.hero .primary{padding:12px;font-size:15px}.hero .buy{font-size:14px}.intro>p:not(.error){font-size:16px}.hero .label{font-size:13px}.cards{gap:12px}article{padding:19px}.sheet{inset:6% 14% auto 12%}.clip{border-width:2px}}
 @media(max-width:860px){.hero{grid-template-columns:1.2fr 1fr}.hero .label{font-size:12px;gap:8px}.label .live{font-size:11px;padding-right:8px}.hero .actions{gap:8px}.hero .primary{font-size:14px}.intro{padding-left:21px}.cards{grid-template-columns:1fr}.cards article{display:grid;grid-template-columns:1fr auto}.cards article>*{grid-column:1/-1}.cards .row:last-child{padding:0;border:0}.offline{display:none}}
 @media(max-width:720px){.hero,.columns{grid-template-columns:minmax(0,1fr)}.intro{padding:28px 24px 0}.desk{width:min(100%,385px);margin:10px auto 15px;font-size:12px}.hero h1{font-size:clamp(34px,8.9vw,48px);margin:17px 0 13px}.hero .actions{gap:18px}.hero .primary{font-size:15px;padding:12px 15px}.calculator{margin:17px 0;gap:12px}.step input{width:60px}.rate{width:120px}.sectionhead{align-items:start;flex-direction:column;gap:6px}.sectionhead p{font-size:14px}section:not(.hero){padding-top:30px}section:not(.hero) h2{font-size:28px}#details .columns{gap:22px;padding:21px}nav a:last-child{display:none}.hero{border-radius:22px}.hero:before{mask-image:linear-gradient(transparent 33%,black 90%)}}
-@media(max-width:480px){nav{font-size:14px;gap:13px}.hero .actions{gap:7px;justify-content:space-between}.hero .primary{font-size:14px;padding:12px;gap:6px}.hero .label{font-size:12px}.intro{padding-inline:19px}.hero small{font-size:12px}.hero .buy{font-size:13px}.step input{width:55px}.step button{width:40px}.calculator{gap:9px}.rate{width:116px}.intro>p:not(.error){font-size:15px}.clip{border-width:2px}.cards,.columns{margin-top:16px}}
+@media(max-width:480px){nav{font-size:14px;gap:13px}.hero .actions{gap:7px;justify-content:space-between}.hero .primary{font-size:14px;padding:12px;gap:6px}.hero .label{font-size:12px}.intro{padding-inline:19px}.hero small{font-size:12px}.hero .buy{font-size:13px}.step input{width:55px}.calculator{gap:9px}.rate{width:116px}.intro>p:not(.error){font-size:15px}.clip{border-width:2px}.cards,.columns{margin-top:16px}}
 @media(max-width:400px){.hero .primary svg{display:none}}
-@media(max-width:375px){nav a:nth-child(2){display:none}.hero .actions{gap:3px}.intro{padding-inline:15px}.hero .primary{padding:12px 9px}.step button{width:36px}.step input{width:50px}.calculator{gap:7px}.rate{width:102px;padding-inline:7px}.hero .label{font-size:11px}.hero h1{font-size:8.6vw}}
+@media(max-width:375px){nav a:nth-child(2){display:none}.hero .actions{gap:3px}.intro{padding-inline:15px}.hero .primary{padding:12px 9px}.step input{width:50px}.calculator{gap:7px}.rate{width:102px;padding-inline:7px}.hero .label{font-size:11px}.hero h1{font-size:8.6vw}}
+@media(max-width:345px){.calculator>span{display:none}}
 .keep{white-space:nowrap}
 #preview[aria-disabled=true]{opacity:.55;cursor:default}
 @media(min-width:1031px){.intro{padding-block:36px}.desk{margin-right:20px}section:not(.hero){padding-top:36px}}

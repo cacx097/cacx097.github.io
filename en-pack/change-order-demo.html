@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-FfPOmlfKQPMEYIj27xTtC97+l+5Eiyx5yvZkfgKRW8k='; script-src 'sha256-9hJ8UMxu1krFIQ8CeUc9s6mNiEKp3VX0omyMFa2aaT0=' 'sha256-RXz6J1FWJ3ycM0Nk0GjZL2Upe4dxt/PIZUKDsNFMUPk='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-PfHP8tkiWQij3bLjFxUYaegpGzQu5CHr+jjw/cNUyQA='; script-src 'sha256-9hJ8UMxu1krFIQ8CeUc9s6mNiEKp3VX0omyMFa2aaT0=' 'sha256-qg49Rj4seaPmchDVG2Dfy8tLtL0slUku/S3jf8cGHnI='">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client Scope &amp; Change-Order Desk | Free demo</title>
@@ -64,7 +64,7 @@ input:focus,select:focus{border-color:var(--violet)}input:invalid,[aria-invalid=
 .panel,.summary{border-radius:22px;padding:29px;min-width:0}
 .panel{border:1px solid var(--line);box-shadow:var(--shadow);background:white}
 h2{font-size:23px;letter-spacing:-.035em}
-.reset,.remove{display:inline-flex;align-items:center;min-height:40px;color:#513b9f;gap:6px;font-size:14px;font-weight:600}
+.reset,.remove{display:inline-flex;align-items:center;min-height:44px;color:#513b9f;gap:6px;font-size:14px;font-weight:600}
 .reset:hover,.remove:hover{text-decoration:underline}
 .field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#45415b;font-weight:600;min-width:0}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:15px}
@@ -196,16 +196,25 @@ function fieldsValid() {
       (invalid.step === '1' ? ' in whole days.' : ' with up to two decimals.')) : '')
   return !invalid
 }
-function resetInputs() {
-  for (const field of panel.querySelectorAll('input')) field.value = field.defaultValue
-  refresh()
-}
-panel.addEventListener('input', refresh)
+panel.addEventListener('input', update)
 window.addEventListener('pageshow', refresh)
 byId('reset').addEventListener('click', resetSample)
 const changes = byId('changes'), dialog = document.querySelector('dialog')
 const items = () => Array.from(changes.children)
 const value = (line, name) => line.querySelector('.' + name)
+function orderState() {
+  const rows = items().map(line => ({
+    work: line.querySelector('select').value,
+    hours: value(line, 'hours').value,
+    rate: value(line, 'rate').value,
+    days: value(line, 'days').value
+  }))
+  return {base: byId('base').value, rows}
+}
+function update() {
+  refresh()
+  history.replaceState(orderState(), '')
+}
 function addChange() {
   if (changes.childElementCount >= 5) return
   const change = byId('item').content.firstElementChild.cloneNode(true)
@@ -217,20 +226,17 @@ function addChange() {
   }
   change.querySelector('button').addEventListener('click', () => {
     change.remove()
-    refresh()
+    update()
     byId('add').focus()
   })
   changes.append(change)
-  if (index) {
-    refresh()
-    change.querySelector('select').focus()
-  }
   return change
 }
 function resetSample() {
   changes.replaceChildren()
   addChange()
-  resetInputs()
+  byId('base').value = byId('base').defaultValue
+  update()
 }
 function refresh() {
   const entries = items()
@@ -280,19 +286,33 @@ function preview() {
     dialog.scrollTop = 0
   }
 }
-byId('add').addEventListener('click', addChange)
+byId('add').addEventListener('click', () => {
+  const change = addChange()
+  update()
+  change.querySelector('select').focus()
+})
 byId('preview').addEventListener('click', preview)
 for (const id of ['close','edit']) byId(id).addEventListener('click', () => dialog.close())
 byId('print').addEventListener('click', () => window.print())
-const first = addChange()
+const saved = history.state
 const sample = location.hash.match(/^#preview(?:\/(\d{1,3}(?:\.\d{1,2})?)\/(\d{1,4}(?:\.\d{1,2})?))?$/)
-if (sample && sample[1]) {
-  value(first, 'hours').value = sample[1]
-  value(first, 'rate').value = sample[2]
+if (!sample && Array.isArray(saved?.rows) && saved.rows.length >= 1 && saved.rows.length <= 5) {
+  byId('base').value = saved.base
+  for (const row of saved.rows) {
+    const line = addChange()
+    line.querySelector('select').value = row.work
+    for (const key of ['hours', 'rate', 'days']) value(line, key).value = row[key]
+  }
+} else {
+  const first = addChange()
+  if (sample && sample[1]) {
+    value(first, 'hours').value = sample[1]
+    value(first, 'rate').value = sample[2]
+  }
 }
 refresh()
 if (sample) {
-  history.replaceState(null, '', location.href.split('#')[0])
+  history.replaceState(orderState(), '', location.href.split('#')[0])
   preview()
 }
 </script>

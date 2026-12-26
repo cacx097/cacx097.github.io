@@ -24,6 +24,77 @@ def controls(page):
         assert 'Sample signatures only.' in page.inner_text('main')
 
 
+def touch_sizes(browser):
+    with browser.new_context(locale='en-US', service_workers='block') as ctx:
+        ctx.route('**/*', local)
+        page = watch(ctx, ORIGIN)
+        for name in ('index', 'change-order-demo', 'invoice-demo', 'tax-profit-demo'):
+            page.goto(ORIGIN + '/en-pack/' + name + '.html')
+            buttons = ['less', 'more'] if name == 'index' else ['reset']
+            for width in range(320, 1281):
+                page.set_viewport_size(dict(width=width, height=844))
+                issues = page.evaluate("""ids => {
+                  const bad = []
+                  if (Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) > innerWidth)
+                    bad.push('가로 넘침')
+                  for (const id of ids) {
+                    const r = document.getElementById(id).getBoundingClientRect()
+                    if (r.height < 44 || r.width < 44 || r.left < 0 || r.right > innerWidth)
+                      bad.push([id, r.width, r.height, r.left, r.right])
+                  }
+                  return bad
+                }""", buttons)
+                assert not issues, (name, width, issues)
+            assert not errors, errors
+            print(name, '320~1280px 전 폭 961개, 터치 영역 44×44px 이상, 가로 넘침 0')
+
+
+def multi_change(page, cached):
+    url = ORIGIN + '/en-pack/change-order-demo.html'
+    page.goto(url)
+    page.fill('#base', '1275')
+    for work, hours, rate, days in [('Print proof', '1.25', '95.50', '3'),
+                                    ('Artwork update', '2', '90', '4'),
+                                    ('Resizing', '1.5', '75', '6')]:
+        page.click('#add')
+        row = page.locator('.change').last
+        row.locator('select').select_option(label=work)
+        for field, data in [('hours', hours), ('rate', rate), ('days', days)]:
+            row.locator('.' + field).fill(data)
+
+    def entries():
+        return page.locator('.change').evaluate_all("""rows => rows.map(row =>
+          [...row.querySelectorAll('select, input')].map(field => field.value))""")
+
+    def check(days, fee, total):
+        rows = entries()
+        base = page.input_value('#base')
+        page.click('header .buy')
+        page.wait_for_selector('#headline')
+        page.go_back(wait_until='commit')
+        assert page.url == url
+        page.wait_for_function('cached => window.fromBFCache === cached', arg=cached)
+        assert entries() == rows, (rows, entries())
+        assert page.input_value('#base') == base
+        expect(page, count=f'{len(rows)} of 5 changes', delay=days, total=fee, newTotal=total)
+        inspect(page, '다중 변경 복원')
+        page.click('#preview')
+        page.wait_for_selector('dialog[open]')
+        expect(page, pdfDays=days, pdfFee=fee, pdfTotal=total)
+        lines = page.locator('#lines span').all_inner_texts()
+        assert [line.split(' (')[0] for line in lines] == [row[0] for row in rows], lines
+        inspect(page, '다중 변경 복원 후 주문서')
+        page.click('#edit')
+
+    assert len(entries()) == 4
+    check('15', '$771.88', '$2,046.88')
+    page.locator('.remove').nth(2).click()
+    check('11', '$591.88', '$1,866.88')
+    page.click('#reset')
+    check('2', '$360.00', '$2,760.00')
+    print('3건 추가, 중간 항목 삭제, 초기화 뒤 각각 복원 확인, pageshow.persisted =', cached)
+
+
 def back_navigation(browser, cached):
     with browser.new_context(viewport=dict(width=390, height=844), locale='en-US',
                              is_mobile=True, has_touch=True, service_workers='block') as ctx:
@@ -58,6 +129,7 @@ def back_navigation(browser, cached):
                    overdue='$100.00', action='Record $100.00 payment')
         round_trip('tax-profit-demo.html', '#hours', '25', hourly='$80.00', profit='$2,000.00')
         print('뒤로 가기 4건 일치, pageshow.persisted =', cached)
+        multi_change(page, cached)
 
 
 def pdf(page, amount, total, lines, size):
@@ -242,6 +314,7 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(headless=True, args=args)
         print('Chromium', browser.version)
         back_navigation(browser, cached=False)
+        touch_sizes(browser)
         for size in ((390, 844), (1280, 720), (360, 640)):
             for offline in (True, False):
                 run(browser, *size, offline)
