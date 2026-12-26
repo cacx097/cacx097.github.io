@@ -1,7 +1,11 @@
-const key="ant-post-793ce2933ba76cda",assets=[
+const scope = self.registration.scope
+const prefix = 'ant-post:' + scope + ':static:'
+const key = prefix + '2'
+const assets = [
   "./index.html",
   "./style.css",
   "./game.js",
+  "./onestore.js",
   "./art-ant-bg.webp",
   "./art-ant-crew.webp",
   "./art-ant-hero.webp",
@@ -12,6 +16,33 @@ const key="ant-post-793ce2933ba76cda",assets=[
   "./icon.svg",
   "./og-card.svg"
 ]
-self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets))))
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async keys=>{for(const k of keys)if(k.startsWith('ant-post-')&&k!==key)await caches.delete(k)})))
-self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(key).then(async c=>(await c.match(e.request,{ignoreSearch:true}))||(e.request.mode==='navigate'?c.match('./index.html'):fetch(e.request))))})
+const shell = new Set(assets.map(path => new URL(path, scope).href))
+const index = scope + 'index.html'
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(key).then(cache => cache.addAll(assets)))
+})
+
+async function retirePrevious() {
+  // Only the first scoped cache included a file outside the game folder.
+  const oldSdk = new URL('../onestore-h5-sdk-1.2.0.min.js', scope).href
+  for (const old of await caches.keys()) {
+    if (old !== 'ant-post-793ce2933ba76cda' && old !== prefix + '1') continue
+    const entries = await (await caches.open(old)).keys()
+    if (entries.some(r => r.url === index) &&
+        entries.every(r => shell.has(r.url) || (old === prefix + '1' && r.url === oldSdk))) {
+      await caches.delete(old)
+    }
+  }
+}
+self.addEventListener('activate', event => event.waitUntil(retirePrevious().catch(() => {})))
+
+self.addEventListener('fetch', event => {
+  const request = event.request
+  if (request.method !== 'GET' || request.headers?.has('range')) return
+  const path = request.url.split('?', 1)[0]
+  const home = request.mode === 'navigate' && (path === scope || path === index)
+  const url = home ? index : request.url
+  if (!shell.has(url)) return
+  event.respondWith(caches.open(key).then(cache => cache.match(url)).catch(() => undefined)
+    .then(hit => hit || fetch(request)))
+})

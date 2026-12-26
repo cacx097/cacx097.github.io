@@ -1,0 +1,352 @@
+"""저장소 루트에서 python -B -X utf8 _tests/chromium.py (Playwright Chromium)."""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+HUB = (ROOT / 'solo-pack/index.html').as_uri()
+DEMOS = {'quote', 'bill', 'tax', 'payroll', 'match', 'bookkeep'}
+KIT_DIRS = {'solo-pack'} | {name + '-demo' for name in DEMOS}
+ORIGIN = 'https://cacx097.github.io'
+ONESTORE = ['moving-block-puzzle', 'stardust-bakery', 'ipo-ant-tycoon']
+POLICIES = ['privacy.html', 'odd-shop/privacy.html']
+SDK = 'https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js'
+errors = []
+samples = {}
+
+
+def watch(context, origin, sdk_mode=None):
+    def sdk_request(req):
+        return (sdk_mode in ('ready', 'cancel', 'blocked') and req.url == SDK
+                and (req.method, req.resource_type) in {('HEAD', 'fetch'), ('GET', 'script')}
+                and req.frame.url in {ORIGIN + '/' + game + '/' for game in ONESTORE})
+
+    def request(req):
+        if not req.url.startswith(origin + '/') and not sdk_request(req):
+            errors.append(('외부 요청', req.url))
+        if req.url.split('/')[-2] in KIT_DIRS and req.resource_type != 'document':
+            errors.append(('별도 리소스', req.url))
+        if (req.method != 'GET' and not sdk_request(req)) or req.post_data:
+            errors.append(('요청 내용', req.url))
+        # Chromium은 파일로 연 정책 문서의 로컬 CSS에 빈 Referer를 붙인다.
+        empty_file_referrer = req.url == (ROOT / 'site.css').as_uri() and req.headers.get('referer') == ''
+        if 'referer' in req.headers and not empty_file_referrer:
+            errors.append(('출처', req.url, req.headers['referer']))
+
+    def console(message):
+        if message.type == 'error':
+            errors.append(('콘솔', message.text))
+
+    def failed(req):
+        if sdk_request(req):
+            if sdk_mode == 'cancel' and req.method == 'GET' and req.failure == 'net::ERR_ABORTED':
+                return
+            if sdk_mode == 'blocked' and req.method == 'HEAD' and req.failure == 'net::ERR_BLOCKED_BY_CLIENT.Inspector':
+                return
+        errors.append(('실패', req.url, req.failure))
+
+    context.on('request', request)
+    context.on('requestfailed', failed)
+    context.on('console', console)
+    context.add_init_script("""addEventListener('securitypolicyviolation', e =>
+      console.error('CSP ' + e.violatedDirective + ' ' + e.blockedURI))""")
+    page = context.new_page()
+    page.on('pageerror', lambda error: errors.append(('실행', str(error))))
+    page.on('websocket', lambda ws: errors.append(('소켓', ws.url)))
+    page.set_default_timeout(12000)
+    return page
+
+
+def inspect(page, name):
+    page.evaluate('() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
+    issues = page.evaluate("""() => {
+      const root = document.documentElement
+      const issues = []
+      if (root.scrollWidth > innerWidth || document.body.scrollWidth > innerWidth)
+        issues.push('가로 넘침 ' + root.scrollWidth + '/' + innerWidth)
+      for (const el of document.querySelectorAll('input, select, button, a[href]')) {
+        if (!el.getClientRects().length) continue
+        if (!(el.labels?.length || el.innerText.trim() || el.ariaLabel || el.hasAttribute('aria-labelledby')))
+          issues.push('이름 누락 ' + el.outerHTML.slice(0, 100))
+      }
+      for (const el of document.querySelectorAll('[aria-labelledby],[aria-describedby]')) {
+        for (const attr of ['aria-labelledby', 'aria-describedby']) {
+          for (const id of (el.getAttribute(attr) || '').split(' '))
+            if (id && !document.getElementById(id)) issues.push('참조 오류 ' + id)
+        }
+      }
+      if (document.querySelector('meta[name="referrer"]')?.content !== 'no-referrer')
+        issues.push('referrer')
+      return issues
+    }""")
+    assert not issues, (name, issues)
+    assert not errors, errors
+    # Chromium은 한 행의 셀을 탭으로 잇는다. 각 셀의 문구를 본문과 함께 독립된 줄로 검사한다.
+    text = page.locator('body').inner_text().replace('\t', '\n')
+    samples.setdefault(text, name)
+
+
+def check_print(page, name):
+    pdf = page.pdf(prefer_css_page_size=True, print_background=True)
+    assert len(re.findall(rb'/Type\s*/Page\b', pdf)) == 1, name
+    assert re.search(rb'/MediaBox\s*\[0 0 59[45]\.\d+ 84[12]\.\d+\]', pdf), name
+
+
+def exercise(page, name):
+    el = page.locator
+    if name == 'quote':
+        assert el('#nums .main dd').inner_text() == '1,980,000원'
+        check_print(page, name)
+        el('#adjust').fill('0')
+        assert el('#nums .main dd').inner_text() == '2,054,800원'
+        el('#mode').select_option('vat_incl')
+        assert el('#nums .main dd').inner_text() == '1,868,000원'
+        el('#add').click()
+        assert el('#nums .main dd').inner_text() == '1,968,000원'
+        el('[data-del="3"]').click()
+        el('[data-k=qty]').first.fill('0')
+        assert el('#print').is_disabled() and el('#err').inner_text()
+        inspect(page, name + ' 입력 오류')
+        el('[data-k=qty]').first.fill('24')
+        assert el('#print').is_enabled()
+    elif name == 'bill':
+        assert el('#total').inner_text() == '1,408,000원'
+        check_print(page, name)
+        el('#target').fill('0')
+        assert el('#target').get_attribute('aria-invalid') == 'true' and el('#err').inner_text()
+        inspect(page, name + ' 입력 오류')
+        el('#target').fill('967000')
+        # 999,980원과 1,000,000원 모두 967,000원이 남는다. 청구서는 최솟값을 고른다.
+        assert el('#g3').inner_text() == '999,980원'
+        assert '32,980원' in el('#w3').inner_text()
+        assert not el('#err').inner_text()
+    elif name == 'bookkeep':
+        assert el('#gross').inner_text() == '1,000,000원'
+        assert el('#held').inner_text() == '33,000원'
+        el('#net').fill('0')
+        assert el('#err').inner_text()
+        inspect(page, name + ' 입력 오류')
+        el('#net').fill('967000')
+        el('[name=rate][value="2"]').check()
+        assert el('#gross').inner_text() != '1,000,000원'
+        el('#run').click()
+        el('[data-answer=same]').click()
+        assert '100,000원' in el('#answered').inner_text()
+        inspect(page, name + ' 동일 환불')
+        el('#undo').click()
+        el('[data-answer=apart]').click()
+        assert '70,000원' in el('#answered').inner_text()
+    elif name == 'tax':
+        assert el('#raw').inner_text() == '3,697,100원'
+        el('#run').click()
+        assert el('#rows tbody tr').count() == 27
+        el('[data-answer=same]').click()
+        assert el('#nums dd').first.inner_text() == '2,113,300원'
+        inspect(page, name + ' 동일 지출')
+        el('#undo').click()
+        el('[data-answer=apart]').click()
+        assert el('#nums dd').first.inner_text() == '2,223,300원'
+    elif name == 'payroll':
+        assert el('.take b').inner_text() == '1,056,470원'
+        el('[data-pick=short]').click()
+        assert el('#nums dd').first.inner_text() == '0원'
+        inspect(page, name + ' 단시간')
+        el('[data-pick=min]').click()
+        initial = el('.take b').inner_text()
+        el('#cal button').first.click()
+        assert el('.take b').inner_text() != initial
+    elif name == 'match':
+        el('#run').click()
+        assert el('#nums dd').nth(1).inner_text() == '2명'
+        inspect(page, name + ' 대조')
+        el('[data-value=person]').click()
+        el('[data-kind=refund]').click()
+        el('[data-value=returned]').click()
+        assert '돌려받아' in el('#items').inner_text()
+    inspect(page, name + ' 결과')
+
+
+def offline(browser, width):
+    with browser.new_context(offline=True, locale='ko-KR', viewport={'width': width, 'height': 844},
+                             is_mobile=width < 600, has_touch=width < 600) as context:
+        page = watch(context, ROOT.as_uri())
+        page.goto(HUB)
+        assert not page.evaluate('navigator.onLine')
+        inspect(page, 'solo-pack')
+        links = page.locator('.kits a')
+        assert links.count() == len(DEMOS)
+        visited = set()
+        for i in range(links.count()):
+            href = links.nth(i).get_attribute('href')
+            name = re.fullmatch(r'\.\./([a-z]+)-demo/index\.html', href)[1]
+            links.nth(i).click()
+            page.wait_for_url((ROOT / href[3:]).as_uri())
+            assert not page.evaluate('navigator.onLine')
+            page.keyboard.press('Tab')
+            assert page.locator('a.skip:focus').count() == 1, name
+            page.keyboard.press('Enter')
+            assert page.locator('main:focus').count() == 1, name
+            inspect(page, name)
+            exercise(page, name)
+            page.locator('footer a').click()
+            page.wait_for_url(HUB)
+            visited.add(name)
+        assert visited == DEMOS
+        for policy in POLICIES:
+            page.goto((ROOT / policy).as_uri())
+            assert not page.evaluate('navigator.onLine')
+            inspect(page, policy)
+            page.go_back()
+            assert page.url == HUB
+        assert not errors, errors
+        print(f'{width}px 오프라인 허브 + {len(visited)}종 왕복, 정책 2개, 계산과 A4 두 장 각 1페이지, 오류·외부 요청·넘침 0')
+
+
+def local(route):
+    # 공개 서버로 전송하지 않고, 같은 경로의 작업 사본으로 응답한다.
+    url = route.request.url
+    path = (ROOT / urlparse(url).path.lstrip('/')).resolve()
+    if not url.startswith(ORIGIN + '/') or ROOT not in path.parents:
+        errors.append(('외부 요청', url))
+        route.abort()
+        return
+    route.fulfill(path=path / 'index.html' if path.is_dir() else path)
+
+
+def play(page, game):
+    page.locator('button:visible').first.wait_for()
+    inspect(page, game + ' 첫 화면')
+    if game == 'moving-block-puzzle':
+        page.locator('button[data-k="48"]').click()
+        page.locator('[data-furniture]').first.wait_for()
+    else:
+        action = {'stardust-bakery': '첫 두 판 굽기', 'ipo-ant-tycoon': '첫 배달로 두 주 받기',
+                  'odd-shop': '하루 장사 시작'}[game]
+        button = page.get_by_role('button', name=action)
+        button.click()
+        button.wait_for(state='hidden')
+    assert not page.locator('#error:not(:empty)').count(), game
+    inspect(page, game + ' 첫 조작')
+
+
+def served(browser, width):
+    with browser.new_context(service_workers='block', locale='ko-KR',
+                             viewport={'width': width, 'height': 844}) as context:
+        context.route('**/*', local)
+        page = watch(context, ORIGIN)
+        page.goto(ORIGIN + '/solo-pack/')
+        inspect(page, 'solo-pack')
+        for i in range(6):
+            page.locator('.kits a').nth(i).click()
+            page.wait_for_load_state()
+            inspect(page, page.url)
+            page.locator('footer a').click()
+            page.wait_for_url(ORIGIN + '/solo-pack/index.html')
+        for policy in POLICIES:
+            page.goto(ORIGIN + '/' + policy)
+            inspect(page, policy)
+        for game in [*ONESTORE, 'odd-shop']:
+            page.goto(ORIGIN + '/' + game + '/')
+            play(page, game)
+        print(f'{width}px 로컬 응답 허브와 6종, 정책 2개, 게임 4종 첫 조작, 오류·외부 요청·넘침 0')
+
+
+def embedded(browser, width, mode):
+    # SDK 코드는 보관하지 않는다. 테스트 모듈에는 전역 객체 없이 공식 진입점만 둔다.
+    calls = []
+
+    def sdk(route):
+        calls.append((route.request.frame.url, route.request.method))
+        if mode == 'blocked':
+            route.abort('blockedbyclient')
+            return
+        if route.request.method == 'HEAD':
+            route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*'})
+            return
+        if mode == 'cancel':
+            route.abort('aborted')
+            return
+        route.fulfill(content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'},
+                      body="""export function createSDK() {
+                        window.steps = ['create']
+                        return {
+                          isSupported: () => true,
+                          async initializeAsync() { steps.push('init'); return { safeArea: { top: 7 } } },
+                          setLoadingProgress(value) { steps.push(value) },
+                          async startGameAsync() {
+                            steps.push('start')
+                            document.documentElement.dataset.sdkStarted = 'true'
+                          }
+                        }
+                      }""")
+
+    with browser.new_context(service_workers='block', locale='ko-KR', offline=mode == 'offline',
+                             viewport={'width': width, 'height': 844}) as context:
+        context.route('**/*', local)
+        if mode != 'offline':
+            context.route(SDK, sdk)
+        page = watch(context, ORIGIN, mode)
+        expected = []
+        for game in ONESTORE:
+            url = ORIGIN + '/' + game + '/'
+            host = (f'<body style="margin:0"><iframe name="game" src="{url}" referrerpolicy="no-referrer" '
+                    'style="border:0;width:100%;height:100%"></iframe></body>')
+            if mode in ('cancel', 'blocked'):
+                with page.expect_event('requestfailed', predicate=lambda r: r.url == SDK) as blocked:
+                    page.set_content(host)
+                assert blocked.value.failure == ('net::ERR_ABORTED' if mode == 'cancel'
+                                                 else 'net::ERR_BLOCKED_BY_CLIENT.Inspector')
+            else:
+                page.set_content(host)
+            frame = page.frame(name='game')
+            assert frame.url == url and frame.evaluate('navigator.onLine') == (mode != 'offline')
+            if mode == 'ready':
+                frame.locator('html[data-sdk-started]').wait_for(state='attached')
+                assert frame.evaluate('window.steps') == ['create', 'init', 0, 100, 'start']
+                assert frame.evaluate("document.documentElement.style.getPropertyValue('--sdk-top')") == '7px'
+            play(frame, game)
+            if mode != 'offline':
+                expected.append((url, 'HEAD'))
+            if mode in ('ready', 'cancel'):
+                expected.append((url, 'GET'))
+            assert calls == expected, (mode, calls)
+        print(f'{width}px 삽입 게임 3종 {mode}, 첫 조작 성공, SDK 요청 {len(calls)}건, 그 외 외부 요청·오류 0')
+
+
+def g4():
+    env = dict(os.environ, PYTHONPATH=str(ROOT.parent / 'global-writing-guard'))
+    failures = []
+    with TemporaryDirectory(dir=ROOT / '_tests') as tmp:
+        path = Path(tmp) / 'screen.txt'
+        for text, name in samples.items():
+            path.write_text(text, encoding='utf-8')
+            result = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-m', 'gwg', 'check', str(path),
+                                     '--mode', 'public', '--platform', 'generic', '--no-record'],
+                                    capture_output=True, encoding='utf-8', env=env)
+            assert result.stdout, result.stderr
+            report = json.loads(result.stdout)
+            if result.returncode or report['hard_count'] or report['must_check']:
+                failures.append((name, result.returncode, report['hard_hits'], report['must_check']))
+    assert not failures, failures
+    print(f'G4 동적 화면 {len(samples)}건 Hard 0, 확인 필요 0, 종료 0')
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, args=['--mute-audio', '--disable-gpu', '--disable-background-networking'])
+        print('Chromium', browser.version)
+        for size in (390, 1280):
+            offline(browser, size)
+            served(browser, size)
+            for scenario in ('ready', 'blocked', 'cancel', 'offline'):
+                embedded(browser, size, scenario)
+        browser.close()
+    assert not errors, errors
+    g4()

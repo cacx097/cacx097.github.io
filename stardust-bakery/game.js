@@ -273,7 +273,7 @@ function ovenDeck(day){
   const ids=draw(day,30,recipes.length),events=draw(day,31,groups.length),tips=draw(day,32,kitchen.length)
   const lines=draw(day,33,5)
   return {
-    title:'오늘의 야시장 오븐 러시',base:'납품',bonus:2,format:n=>'별 '+n,unit:'레시피 팁',
+    title:'일일 오븐 러시',base:'납품',bonus:2,format:n=>'별 '+n,unit:'레시피 팁',
     rules:'특선 빵마다 화덕 네 칸을 써요. 노릇한 빵은 별 2개, 바삭한 빵은 별 3개예요. 손님은 원하는 빵만 한 판씩 사요. 팁을 맞히면 별 2개를 더 받아요.',
     hint:'도전에서 모은 별은 기록에만 남아요.',
     rounds:ids.map((id,i)=>{
@@ -411,7 +411,7 @@ const { batch,serve,bake,kitchenAction,kitchenReturn,createKitchen }=mod0
 const { ovenDeck }=mod4
 const { namespace }=mod5
 
-const noGuests='지금은 기다리는 손님이 없어요. 다음 손님을 기다리거나 단체 주문을 사용해 보세요.'
+const noGuests='기다리는 손님이 없어요. 다음 손님을 기다리거나 단체 주문을 사용해 보세요.'
 async function bakerySpace(host,pack,profile){
   const local=namespace(host,pack,profile)
   try{

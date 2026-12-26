@@ -3,7 +3,6 @@
 body{margin:0;background:radial-gradient(ellipse at top,#33465b,#0b111d);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{position:relative;isolation:isolate;container-type:size;width:min(100%,76dvh);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;overflow:hidden;--u:min(.278cqw,.15625cqh);--edge:#4e7495;--gold:#ffce66}
 #stage,#art,#canvas{position:absolute;inset:0;width:100%;height:100%}
-#stage{background:#233446 url(art-ant-bg.webp) center top/100% 100% no-repeat}
 #art{z-index:1;pointer-events:none}
 .pick{position:absolute;display:flex;left:24.17%;width:51.66%;top:24.4%;height:26%;justify-content:flex-end;pointer-events:auto}
 .pick button{flex:0 1 8.33333%;min-width:0;background:transparent;padding:0;border:0}
@@ -135,51 +134,51 @@ header{position:absolute;z-index:3;inset:1% 2.2% auto;height:10.4%;background:#0
  #panel:has(.sheet){font-size:12px}
 }
 
-.ui0{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:0% 0%}
-.ui1{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:20% 0%}
-.ui2{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:40% 0%}
-.ui3{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:60% 0%}
-.ui4{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:80% 0%}
-.ui5{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:100% 0%}
-.ui6{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:0% 33.333333333333336%}
-.ui7{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:20% 33.333333333333336%}
-.ui8{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:40% 33.333333333333336%}
-.ui9{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:60% 33.333333333333336%}
-.ui10{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:80% 33.333333333333336%}
-.ui11{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:100% 33.333333333333336%}
-.ui12{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:0% 66.66666666666667%}
-.ui13{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:20% 66.66666666666667%}
-.ui14{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:40% 66.66666666666667%}
-.ui15{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:60% 66.66666666666667%}
-.ui16{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:80% 66.66666666666667%}
-.ui17{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:100% 66.66666666666667%}
-.ui18{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:0% 100%}
-.ui19{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:20% 100%}
-.ui20{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:40% 100%}
-.ui21{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:60% 100%}
-.ui22{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:80% 100%}
-.ui23{background-image:url(art-ant-ui.webp);background-size:600% 400%;background-position:100% 100%}
-.crew0{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:0% 0%}
-.crew1{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:33.333333333333336% 0%}
-.crew2{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:66.66666666666667% 0%}
-.crew3{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:100% 0%}
-.crew4{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:0% 50%}
-.crew5{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:33.333333333333336% 50%}
-.crew6{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:66.66666666666667% 50%}
-.crew7{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:100% 50%}
-.crew8{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:0% 100%}
-.crew9{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:33.333333333333336% 100%}
-.crew10{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:66.66666666666667% 100%}
-.crew11{background-image:url(art-ant-crew.webp);background-size:400% 300%;background-position:100% 100%}
-.fx0{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:0% 0%}
-.fx1{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:20% 0%}
-.fx2{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:40% 0%}
-.fx3{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:60% 0%}
-.fx4{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:80% 0%}
-.fx5{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:100% 0%}
-.fx6{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:0% 100%}
-.fx7{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:20% 100%}
-.fx8{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:40% 100%}
-.fx9{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:60% 100%}
-.fx10{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:80% 100%}
-.fx11{background-image:url(art-ant-fx.webp);background-size:600% 200%;background-position:100% 100%}
+.ui0{background-size:600% 400%;background-position:0% 0%}
+.ui1{background-size:600% 400%;background-position:20% 0%}
+.ui2{background-size:600% 400%;background-position:40% 0%}
+.ui3{background-size:600% 400%;background-position:60% 0%}
+.ui4{background-size:600% 400%;background-position:80% 0%}
+.ui5{background-size:600% 400%;background-position:100% 0%}
+.ui6{background-size:600% 400%;background-position:0% 33.333333333333336%}
+.ui7{background-size:600% 400%;background-position:20% 33.333333333333336%}
+.ui8{background-size:600% 400%;background-position:40% 33.333333333333336%}
+.ui9{background-size:600% 400%;background-position:60% 33.333333333333336%}
+.ui10{background-size:600% 400%;background-position:80% 33.333333333333336%}
+.ui11{background-size:600% 400%;background-position:100% 33.333333333333336%}
+.ui12{background-size:600% 400%;background-position:0% 66.66666666666667%}
+.ui13{background-size:600% 400%;background-position:20% 66.66666666666667%}
+.ui14{background-size:600% 400%;background-position:40% 66.66666666666667%}
+.ui15{background-size:600% 400%;background-position:60% 66.66666666666667%}
+.ui16{background-size:600% 400%;background-position:80% 66.66666666666667%}
+.ui17{background-size:600% 400%;background-position:100% 66.66666666666667%}
+.ui18{background-size:600% 400%;background-position:0% 100%}
+.ui19{background-size:600% 400%;background-position:20% 100%}
+.ui20{background-size:600% 400%;background-position:40% 100%}
+.ui21{background-size:600% 400%;background-position:60% 100%}
+.ui22{background-size:600% 400%;background-position:80% 100%}
+.ui23{background-size:600% 400%;background-position:100% 100%}
+.crew0{background-size:400% 300%;background-position:0% 0%}
+.crew1{background-size:400% 300%;background-position:33.333333333333336% 0%}
+.crew2{background-size:400% 300%;background-position:66.66666666666667% 0%}
+.crew3{background-size:400% 300%;background-position:100% 0%}
+.crew4{background-size:400% 300%;background-position:0% 50%}
+.crew5{background-size:400% 300%;background-position:33.333333333333336% 50%}
+.crew6{background-size:400% 300%;background-position:66.66666666666667% 50%}
+.crew7{background-size:400% 300%;background-position:100% 50%}
+.crew8{background-size:400% 300%;background-position:0% 100%}
+.crew9{background-size:400% 300%;background-position:33.333333333333336% 100%}
+.crew10{background-size:400% 300%;background-position:66.66666666666667% 100%}
+.crew11{background-size:400% 300%;background-position:100% 100%}
+.fx0{background-size:600% 200%;background-position:0% 0%}
+.fx1{background-size:600% 200%;background-position:20% 0%}
+.fx2{background-size:600% 200%;background-position:40% 0%}
+.fx3{background-size:600% 200%;background-position:60% 0%}
+.fx4{background-size:600% 200%;background-position:80% 0%}
+.fx5{background-size:600% 200%;background-position:100% 0%}
+.fx6{background-size:600% 200%;background-position:0% 100%}
+.fx7{background-size:600% 200%;background-position:20% 100%}
+.fx8{background-size:600% 200%;background-position:40% 100%}
+.fx9{background-size:600% 200%;background-position:60% 100%}
+.fx10{background-size:600% 200%;background-position:80% 100%}
+.fx11{background-size:600% 200%;background-position:100% 100%}

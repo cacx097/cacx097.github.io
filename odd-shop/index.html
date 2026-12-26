@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-3elUFbsRYm7aZC4eEkrhomGem+7LUCChLX2HNZORYd4=' 'sha256-GDtIgv3lWiGzor4KiyvzuI+Ghkp300Insm0mjZhrJL4='; img-src 'self'; style-src 'self' 'sha256-zhhdmWcAMki6B3Fy933/PFWOTL0f1r/jAyIWQjS4wVU=' https://cdn.jsdelivr.net/gh/toss/tossface@1.6.1/dist/tossface.css; font-src https://cdn.jsdelivr.net/gh/toss/tossface@1.6.1/; worker-src 'self'; connect-src 'self'; manifest-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-GDtIgv3lWiGzor4KiyvzuI+Ghkp300Insm0mjZhrJL4=' 'sha256-aAS1UOQtVze3FtHiLybAipSfDAzIQt8crRTi7/5F9L0=' 'sha256-3elUFbsRYm7aZC4eEkrhomGem+7LUCChLX2HNZORYd4='; img-src 'self'; style-src 'self' 'sha256-zedCTP7oFq1VInce9Bf9jxMjwgZqf1SUlwkMwld2mrc='; font-src 'none'; worker-src 'self'; connect-src 'self'; manifest-src 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>수상한 상점 | 진열대에서 바뀐 물건 찾기</title>
@@ -39,23 +39,27 @@
     body { min-width: 0; overflow-wrap: anywhere; }
     .screen > *, .bottom-cta > * { min-width: 0; max-width: 100%; }
     :focus-visible { outline: 3px solid #1555aa; outline-offset: 3px; }
+    .skip { position: fixed; top: 8px; left: 8px; z-index: 9999; background: white; color: #80330f; }
+    .skip:not(:focus) { width: 1px; height: 1px; clip-path: inset(50%); }
+    .skip:focus { padding: 10px 16px; }
     .fallback { padding: 1.5rem; }
     .fallback a { display: inline-block; min-height: 44px; color: #80330f; }
     @media (max-width: 360px) {
       .screen, .bottom-cta { padding-inline: 1rem; }
     }
   </style>
-  <script type="module" src="./assets/index-BgWTF39X.js"></script>
+  <script type="module" integrity="sha256-aAS1UOQtVze3FtHiLybAipSfDAzIQt8crRTi7/5F9L0=" src="./assets/index-BgWTF39X.js"></script>
 </head>
 <body>
-  <div id="root">
+  <a class="skip" href="#root">본문으로 이동</a>
+  <main id="root" tabindex="-1">
     <div class="fallback">
       <h1>수상한 상점</h1>
       <p>진열대에서 달라진 물건 하나를 찾는 관찰력 게임입니다.</p>
       <noscript>게임을 시작하려면 자바스크립트가 필요합니다.</noscript>
       <a href="privacy.html">게임 개인정보처리방침</a>
     </div>
-  </div>
+  </main>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
   </script>

@@ -1,1 +1,74 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; https://h5sdk.onestore.net; img-src &#39;self&#39; data:; object-src &#39;none&#39;; base-uri &#39;none&#39;; connect-src &#39;self&#39; https://h5sdk.onestore.net https://*.onestore.net"><title>따상 개미 키우기</title><meta name="theme-color" content="#142435"><meta name="description" content="첫 배달로 받은 주권 두 장 중 한 장을 먼저 팔고 결과를 비교해 보세요. 3분 챌린지에서는 가상 공모주 세 곳의 뉴스를 읽고 나만의 전표를 완성해요."><link rel="manifest" href="./manifest.webmanifest"><meta property="og:image" content="./og-card.svg"><link rel="stylesheet" href="./style.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"따상 개미 키우기","inLanguage":["ko","en"],"gamePlatform":"Web","genre":"Simulation"}</script></head><body class="post"><main><header><div id="status"></div><div id="prefs"></div></header><section id="stage"><div id="art"></div><canvas role="img" id="canvas"></canvas><div id="slip"></div></section><section id="panel"></section><output id="live" aria-live="polite"></output><small id="hint"></small><nav id="nav"></nav></main><div id="error" role="alert"></div><script src="./game.js"></script><script type="module" src="./onestore.js"></script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self' 'sha256-AufRXq7MQPk7zjvhtAhbVkpO8QmvHyGJKUBaoU+Pbs8='; connect-src https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js; worker-src 'self'; manifest-src 'self'; script-src 'sha256-jcFtroAAxZ/HR0PCZFdnXTX1ZoVdjevDGnwhVNEMHfc=' https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js 'sha256-HI37pgE6GH9huYvNSueBeg2ztlx5R8FwcEHfBA0ilGw=' 'sha256-9z9blV7i5A338jUis0C1aFwSyoXFsHu5HqsjlEvEugY='">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142435">
+<title>따상 개미 키우기</title>
+<meta name="description" content="첫 배달로 받은 주권 두 장 중 한 장을 먼저 팔고 결과를 비교해 보세요. 3분 챌린지에서는 가상 공모주 세 곳의 뉴스를 읽고 나만의 전표를 완성해요.">
+<link rel="canonical" href="https://cacx097.github.io/ipo-ant-tycoon/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="따상 개미 키우기">
+<meta property="og:description" content="첫 배달로 받은 주권 두 장 중 한 장을 먼저 팔고 결과를 비교해 보세요. 3분 챌린지에서는 가상 공모주 세 곳의 뉴스를 읽고 나만의 전표를 완성해요.">
+<meta property="og:url" content="https://cacx097.github.io/ipo-ant-tycoon/">
+<meta property="og:image" content="https://cacx097.github.io/ipo-ant-tycoon/og-card.svg">
+<meta property="og:image:alt" content="파란 모자를 쓴 개미와 봉투가 그려진 따상 개미 키우기 표지">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "따상 개미 키우기",
+  "description": "첫 배달로 받은 주권 두 장 중 한 장을 먼저 팔고 결과를 비교해 보세요. 3분 챌린지에서는 가상 공모주 세 곳의 뉴스를 읽고 나만의 전표를 완성해요.",
+  "url": "https://cacx097.github.io/ipo-ant-tycoon/",
+  "inLanguage": [
+    "ko",
+    "en"
+  ],
+  "genre": "Simulation",
+  "gamePlatform": "Web"
+}
+</script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg">
+<link rel="preload" as="image" href="./art-ant-bg.webp" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="./style.css">
+<style>
+#stage{background:#233446 url(art-ant-bg.webp) center top/100% 100% no-repeat}
+.ui0,.ui1,.ui2,.ui3,.ui4,.ui5,.ui6,.ui7,.ui8,.ui9,.ui10,.ui11,.ui12,.ui13,.ui14,.ui15,.ui16,.ui17,.ui18,.ui19,.ui20,.ui21,.ui22,.ui23{background-image:url(art-ant-ui.webp)}
+.crew0,.crew1,.crew2,.crew3,.crew4,.crew5,.crew6,.crew7,.crew8,.crew9,.crew10,.crew11{background-image:url(art-ant-crew.webp)}
+.fx0,.fx1,.fx2,.fx3,.fx4,.fx5,.fx6,.fx7,.fx8,.fx9,.fx10,.fx11{background-image:url(art-ant-fx.webp)}
+.skip{position:fixed;top:8px;left:8px;z-index:9999;padding:10px 16px;background:white;color:#0a5058}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
+.skip:focus{outline:3px solid #0a5058}
+@media print{.skip{display:none}}
+.game-name{position:absolute;top:0;left:0;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+body:has(main h1) .game-name{display:none}
+button:focus-visible{outline:3px solid white;outline-offset:-3px;box-shadow:0 0 0 3px #0a5058}
+</style>
+<script type="module" integrity="sha256-HI37pgE6GH9huYvNSueBeg2ztlx5R8FwcEHfBA0ilGw=" src="./onestore.js"></script>
+<script type="module" integrity="sha256-9z9blV7i5A338jUis0C1aFwSyoXFsHu5HqsjlEvEugY=" src="./game.js"></script>
+</head>
+<body class="post">
+<a class="skip" href="#content">본문으로 이동</a>
+<h1 class="game-name">따상 개미 키우기</h1>
+<main id="content" tabindex="-1">
+<header>
+<div id="status"></div>
+<div id="prefs"></div>
+</header>
+<section id="stage">
+<div id="art"></div>
+<canvas role="img" id="canvas"></canvas>
+<div id="slip"></div>
+</section>
+<section id="panel"></section>
+<output id="live" aria-live="polite"></output>
+<small id="hint"></small>
+<nav id="nav"></nav>
+</main>
+<div id="error" role="alert"></div>
+</body>
+</html>

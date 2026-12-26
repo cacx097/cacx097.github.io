@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0OIhJXi1xFVWtpwkzYOcFdGgTFEBYeFb6+vEd8rAERw=' 'sha256-K9KQ2bBxdsAcAarf8cy7hZCg5bXsROzalVrHdSw2DSc='; style-src 'sha256-NIfqvKtOnmrfXH30d+u/mYSpn0NuSyPAfvsYf5Vvmg4='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="가상의 카드 내역과 세금계산서, 통장 기록 27건으로 겹친 지출을 찾고 부가세 공제 후보와 요약 CSV를 미리 보는 체험 페이지입니다.">
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://cacx097.github.io/tax-demo/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="부가세 자료 정리와 중복 지출 찾기 체험">
+<meta property="og:description" content="가상의 카드 내역과 세금계산서, 통장 기록 27건으로 겹친 지출을 찾고 부가세 공제 후보와 요약 CSV를 미리 보는 체험 페이지입니다.">
+<meta property="og:url" content="https://cacx097.github.io/tax-demo/">
+<meta property="og:image" content="https://cacx097.github.io/solo-pack/preview.png">
+<meta property="og:image:alt" content="견적과 청구부터 장부까지 여섯 가지 업무를 고르는 체험 화면">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "부가세 자료 정리와 중복 지출 찾기 체험",
+  "description": "가상의 카드 내역과 세금계산서, 통장 기록 27건으로 겹친 지출을 찾고 부가세 공제 후보와 요약 CSV를 미리 보는 체험 페이지입니다.",
+  "url": "https://cacx097.github.io/tax-demo/",
+  "inLanguage": "ko",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web"
+}
+</script>
+<title>부가세 자료 정리와 중복 지출 찾기 체험</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--sub:#4a5762;--teal:#0f6f78;--teal-dark:#0a5058;--green:#0a3a35;--gold:#f2c14e;--line:#c9d6da;--bg:#e6f0f2;--red:#a8280f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd{margin:0}
+.safe{background:var(--green);color:#fff;text-align:center;padding:9px 16px;font-size:15px;font-weight:700}
+main{max-width:1200px;margin:auto;padding:24px 24px 56px}
+h1{font-size:clamp(25px,3.2vw,37px);line-height:1.28;letter-spacing:-.04em}
+h2{font-size:21px;letter-spacing:-.03em;line-height:1.35}
+h3{font-size:17px;line-height:1.4}
+.lead{margin-top:6px;color:var(--sub)}
+.tip{margin-top:8px;font-size:14px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 24px;margin-top:18px;align-items:start}
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+button,.btn{font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:8px 16px;border-radius:8px;text-align:center;text-decoration:none;cursor:pointer}
+.go{border:0;background:var(--teal);color:#fff;font-size:18px}.go:hover{background:var(--teal-dark)}
+.plain{border:2px solid var(--teal);background:#fff;color:var(--teal-dark);min-height:46px}.plain:hover{background:#dff0f1}
+:is(button,a,input,summary,.scroll):focus-visible{outline:3px solid #b86e00;outline-offset:2px}
+.src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.src li{padding:10px 12px;background:#f2f7f8;border-top:5px solid #8aa3aa}
+.src b,.src span{display:block}.src b{font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}.src span{font-size:14px;color:var(--sub)}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 20px;align-items:center;margin-top:14px}
+.raw b{display:block;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}
+.ask{background:#fff8e6;border:2px solid var(--gold)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pair p{background:#fff;border:1px solid #d9c484;padding:8px 12px;font-size:15px}.pair b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.nums div{padding:10px 14px;background:#f2f7f8;border-top:5px solid #8aa3aa}
+.nums .main{background:#dff0f1;border-top-color:var(--teal)}
+.nums dt{font-size:14px;color:var(--sub)}
+.nums dd{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nums .main dd{font-size:28px}
+.wait{margin-top:10px;color:var(--red);font-weight:700;font-size:15px}
+.finds{margin:10px 0 0;padding:0;list-style:none}
+.finds li{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.finds i{font-style:normal;font-size:13px;font-weight:700;align-self:start;text-align:center;padding:2px 6px;border-radius:4px;background:#dff0f1;color:var(--teal-dark)}
+.finds .hot{background:#fbe5df;color:var(--red)}
+.finds b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.finds small{display:block;font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+.data{font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+.data th,.data td{padding:7px 9px;border-bottom:1px solid #dbe4e7;text-align:left;vertical-align:top}
+.data thead th{background:#eef3f3;white-space:nowrap}
+.data .n{text-align:right;white-space:nowrap}.data .sum td{font-weight:700;background:#dff0f1}
+.data .off td{color:#5b6771}.data small{display:block;font-size:13px;color:var(--sub)}
+.data{overflow-wrap:normal}.data td:first-child{white-space:nowrap}#csv{min-width:660px}#rows{min-width:640px}#undo{margin-top:10px}
+.rows{max-height:460px;overflow:auto}.before{max-height:290px}.before thead th{position:sticky;top:0}
+summary{font-weight:700;cursor:pointer;min-height:32px;padding:3px 0}
+input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--teal)}
+.buy{background:var(--green);border-color:var(--green);color:#fff;position:sticky;top:16px}
+.buy h2{color:var(--gold)}.buy .tip{color:#d5e4e1}
+.vs{margin-top:10px;font-size:15px;line-height:1.45}
+.vs th,.vs td{padding:8px 6px;border-bottom:1px solid #3c635e;text-align:left;vertical-align:top}.vs th{font-weight:400;color:#d5e4e1;width:27%}
+.vs thead th{color:#fff;font-weight:700}.vs td:last-child,.vs thead th:last-child{color:#ffdf93;font-weight:700}
+.buy .btn{margin-top:14px;background:var(--gold);color:#0a2f2b;font-size:17px}.buy .btn:hover{background:#ffd470}
+.buy .free{background:transparent;color:#fff;border:2px solid #9dbab5;margin-top:10px;font-size:16px}.buy .free:hover{background:#17504a}
+footer{margin-top:24px;font-size:14px;color:var(--sub);display:grid;gap:4px}
+@media(max-width:900px){
+  main{padding:18px 14px 44px}.grid{grid-template-columns:minmax(0,1fr);gap:16px}.box{padding:16px}.buy{position:static}
+}
+@media(max-width:560px){
+  .safe{font-size:14px}.start,.two{grid-template-columns:minmax(0,1fr)}
+  .src{gap:6px}.src li{padding:8px}.src b{font-size:17px}.src span{font-size:13px}
+  .pair{grid-template-columns:minmax(0,1fr)}.nums dd{font-size:18px}.nums .main{grid-column:1/-1}
+  .finds li{grid-template-columns:minmax(0,1fr) auto}.finds i{justify-self:start}.finds div{grid-column:1/-1;grid-row:2}.finds b{grid-column:2;grid-row:1}
+}
+@media print{.safe,.buy,button{display:none!important}.grid{display:block}.rows{max-height:none}}
+.skip{position:fixed;top:8px;left:8px;z-index:9999;padding:10px 16px;background:white;color:#0a5058}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
+.skip:focus{outline:3px solid #0a5058}
+@media print{.skip{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">본문으로 이동</a>
+<p class="safe">브라우저 안에서만 계산되며 파일·데이터가 외부 서버로 전송되지 않습니다</p>
+<main id="content" tabindex="-1">
+  <h1>카드와 통장에 같이 찍힌 지출을 한 번만 셉니다</h1>
+  <p class="lead">TAX-KIT 유료 정식판을 판매하는 제작자의 체험 페이지입니다. 거래처와 금액은 모두 가상이고 로그인은 없습니다.</p>
+
+  <div class="grid">
+    <div class="work">
+      <section class="box" aria-labelledby="h-src">
+        <h2 id="h-src">신고 전에 모은 가상 내역 27건</h2>
+        <ul class="src" id="src"></ul>
+        <div class="start">
+          <p class="raw"><span id="rawLabel">그대로 모두 더하면</span><b id="raw"></b></p>
+          <button type="button" class="go" id="run">샘플 전표 27건 정리하기</button>
+        </div>
+      </section>
+
+      <section class="box" id="beforeBox" aria-labelledby="h-before">
+        <h2 id="h-before">정리 전 내역</h2>
+        <p class="tip">디자인 외주비 550,000원은 세금계산서와 통장에 한 번씩, 모두 두 번 나옵니다.</p>
+        <div class="scroll rows before" tabindex="0" role="region" aria-labelledby="h-before"><table class="data" id="before"></table></div>
+      </section>
+
+      <section class="box ask" id="ask" aria-labelledby="h-ask" hidden>
+        <h2 id="h-ask" tabindex="-1">카드 결제와 세금계산서가 같은 지출입니까?</h2>
+        <div class="pair">
+          <p>카드 2026-12-05<b>110,000원</b>네이버 검색광고</p>
+          <p>세금계산서 2026-12-05<b>110,000원</b>네이버(주), 검색광고 충전</p>
+        </div>
+        <div class="two" id="choices">
+          <button type="button" class="go" data-answer="same">같은 지출입니다</button>
+          <button type="button" class="plain" data-answer="apart">따로 쓴 돈입니다</button>
+        </div>
+        <p id="answered" hidden></p>
+        <button type="button" class="plain" id="undo" hidden>답 지우기</button>
+        <p class="tip">금액이 같고 날짜가 가깝지만 이름이 달라 도구가 대신 정하지 않습니다.</p>
+      </section>
+
+      <section class="box" id="result" aria-labelledby="h-result" hidden>
+        <h2 id="h-result">한눈에 보기</h2>
+        <dl class="nums" id="nums" aria-live="polite"></dl>
+        <p class="wait" id="wait" role="status"></p>
+        <p class="tip">공제 후보는 일반과세 기준입니다. 간이과세자의 매입 공제는 공급대가의 0.5%로 따로 계산합니다. 공제 여부는 세무사 확인 후 확정하세요.</p>
+      </section>
+
+      <section class="box" id="findBox" aria-labelledby="h-find" hidden>
+        <h2 id="h-find">자동으로 찾은 곳</h2>
+        <ul class="finds" id="finds"></ul>
+      </section>
+
+      <section class="box" id="csvBox" aria-labelledby="h-csv" hidden>
+        <h2 id="h-csv">세무사 전달용 요약 CSV 미리보기</h2>
+        <p class="tip">월과 계정과목으로 묶은 사업경비입니다. 표를 옆으로 밀면 나머지 칸이 보입니다.</p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="h-csv"><table class="data" id="csv"></table></div>
+      </section>
+
+      <details class="box" id="rowBox" hidden>
+        <summary>거래 27건의 판정 근거 보기</summary>
+        <p class="tip">포함을 끄면 위 합계가 바로 다시 계산됩니다.</p>
+        <div class="scroll rows" tabindex="0" role="region" aria-label="거래 27건"><table class="data" id="rows"></table></div>
+      </details>
+    </div>
+
+    <section class="box buy" aria-labelledby="h-buy">
+      <h2 id="h-buy">내 카드와 통장 파일로 정리하신다면</h2>
+      <table class="vs">
+        <thead><tr><th scope="col">구분</th><th scope="col">무료 체험판</th><th scope="col">정식판</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">분석</th><td>합쳐서 앞 30행</td><td>행 수를 제한하지 않습니다</td></tr>
+          <tr><th scope="row">파일 크기</th><td>하나에 256KB</td><td>하나에 20MB</td></tr>
+          <tr><th scope="row">요약 CSV, 인쇄</th><td>사용할 수 있습니다</td><td>사용할 수 있습니다</td></tr>
+          <tr><th scope="row">전체 상세 CSV</th><td>지원하지 않습니다</td><td>거래별 판정 근거를 담습니다</td></tr>
+          <tr><th scope="row">분류 규칙, 답</th><td>규칙은 만들 수 없고 답은 창을 닫으면 사라집니다</td><td>이 PC 브라우저에 저장</td></tr>
+          <tr><th scope="row">가격</th><td>0원</td><td>9,900원</td></tr>
+        </tbody>
+      </table>
+      <a class="btn" href="https://ctee.kr/item/store/136133" rel="noopener noreferrer">정식판 9,900원 자세히 보기</a>
+      <a class="btn free" href="https://ctee.kr/item/store/136136" rel="noopener noreferrer">무료 체험판 0원으로 내 파일 열기</a>
+      <p class="tip">CSV와 엑셀(xlsx)을 읽는 PC용 HTML 도구입니다. 파일을 받을 때 크티 로그인이 필요할 수 있습니다. 판매자 정보와 환불 안내는 크티 상품 페이지에 있습니다.</p>
+    </section>
+  </div>
+
+  <footer>
+    <p>이 도구는 세무 대리나 신고 대행이 아니며 계산 결과는 세무 검토를 위한 참고 자료입니다.</p>
+    <p>이 페이지와 도구는 대부분 AI로 만들었습니다.</p>
+    <p><a href="../solo-pack/index.html">다른 실무 키트 체험도 보기</a></p>
+  </footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const comma = n => n.toLocaleString('ko-KR'), won = n => comma(n) + '원';
+  const SRC = { card: '카드', invoice: '세금계산서', bank: '통장 출금' };
+  const SCOPE = { biz: '사업경비', personal: '개인소비', review: '확인 필요', transfer: '집계 제외' };
+  const VAT = { deduct: '공제 후보', nondeduct: '불공제 후보', check: '확인 필요', none: '부가세가 없습니다' };
+  const KEY = '업무 용도와 전표 확인', RIDE = '여객운송은 카드 전표로 공제받을 수 없는 업종', LIFE = '개인 소비로 분류했습니다. 업무용이면 구분을 바꿔 주세요.', PLAY = '사업과 직접 관련이 없어 보입니다';
+
+  // TAX-KIT v1.3.13에 들어 있는 합성 예제와 그 분류 결과. [출처, 날짜, 거래처, 적요, 금액, 세액, 구분, 계정과목, 부가세 판정, 근거]
+  const ROWS = [
+    ['card', '2026-11-03', 'SK텔레콤 통신요금', '통신', 77000, null, 'biz', '통신비', 'deduct', KEY],
+    ['card', '2026-11-05', 'GS칼텍스 강남주유소', '주유소', 66000, null, 'biz', '차량유지비', 'check', '비영업용 소형승용차면 불공제, 화물·경차 등은 공제 가능'],
+    ['card', '2026-11-07', '카카오T 택시', '운송', 18700, null, 'biz', '여비교통비', 'nondeduct', RIDE],
+    ['card', '2026-11-10', '알파문구 역삼점', '문구', 22000, null, 'biz', '소모품비', 'deduct', KEY],
+    ['card', '2026-11-12', '넷플릭스', '디지털콘텐츠', 17000, null, 'personal', '개인소비', 'nondeduct', PLAY],
+    ['card', '2026-11-18', '교보문고 광화문점', '서적', 25000, 0, 'biz', '도서인쇄비', 'none', '도서는 면세라 부가세가 없습니다'],
+    ['card', '2026-11-20', '오피스디포 선릉점', '사무용품', 33000, null, 'biz', '소모품비', 'deduct', KEY],
+    ['card', '2026-11-20', '오피스디포 선릉점', '사무용품', 33000, null, 'biz', '소모품비', 'deduct', KEY],
+    ['card', '2026-11-25', 'ADOBE CREATIVE CLOUD', '해외결제', 24000, null, 'biz', '지급수수료', 'nondeduct', '해외 결제는 국내 세금계산서·카드 공제 대상이 아닙니다'],
+    ['card', '2026-12-02', '메가박스 코엑스', '영화', 15000, null, 'personal', '개인소비', 'nondeduct', PLAY],
+    ['card', '2026-12-04', '한솥도시락 역삼점', '일반음식점', 8500, null, 'review', '식대·간식', 'check', '업무 식대인지 개인 식사인지 확인'],
+    ['card', '2026-12-05', '네이버 검색광고', '광고', 110000, null, 'biz', '광고선전비', 'deduct', KEY],
+    ['card', '2026-12-08', '올리브영 강남점', '화장품', 32000, null, 'personal', '개인소비', 'nondeduct', LIFE],
+    ['card', '2026-12-12', 'SRT 수서역', '운송', 52600, null, 'biz', '여비교통비', 'nondeduct', RIDE],
+    ['card', '2026-12-15', '쿠팡', '온라인쇼핑', 45000, null, 'review', '온라인 구매(품목 확인)', 'check', '쇼핑몰 결제는 품목을 보고 판단'],
+    ['card', '2026-12-18', '이마트 성수점', '대형마트', 64000, null, 'personal', '개인소비', 'nondeduct', LIFE],
+    ['invoice', '2026-11-01', '(주)스페이스오피스', '공유오피스 11월 이용료', 330000, 30000, 'biz', '지급임차료', 'deduct', KEY],
+    ['invoice', '2026-11-28', '디자인스튜디오 하루', '상세페이지 디자인 외주', 550000, 50000, 'biz', '지급수수료', 'deduct', KEY],
+    ['invoice', '2026-12-01', '(주)스페이스오피스', '공유오피스 12월 이용료', 330000, 30000, 'biz', '지급임차료', 'deduct', KEY],
+    ['invoice', '2026-12-05', '네이버(주)', '검색광고 충전', 110000, 10000, 'biz', '광고선전비', 'deduct', KEY],
+    ['invoice', '2026-12-10', '한빛렌탈', '복합기 렌탈 12월', 44000, 4000, 'biz', '지급임차료', 'deduct', KEY],
+    ['invoice', '2026-12-20', '그린케이터링', '고객 미팅 다과', 220000, 20000, 'biz', '기업업무추진비', 'nondeduct', '기업업무추진비(옛 접대비) 관련 매입세액은 불공제'],
+    ['bank', '2026-11-30', '디자인스튜디오하루', '타행이체', 550000, 0, 'biz', '지급수수료', 'check', KEY],
+    ['bank', '2026-12-01', '스페이스오피스', '자동이체', 330000, 0, 'review', '미분류', 'check', '규칙에 없는 가맹점'],
+    ['bank', '2026-12-11', '김민준 촬영비', '인터넷뱅킹', 150000, 0, 'biz', '지급수수료', 'check', KEY],
+    ['bank', '2026-12-15', '신한카드 결제대금', '카드대금', 412300, 0, 'transfer', '카드대금 결제', 'none', '카드 내역과 이중 집계 방지'],
+    ['bank', '2026-12-26', '한국전력 전기요금', '지로', 28000, 0, 'biz', '수도광열비', 'check', KEY]
+  ].map(([src, date, who, memo, amount, vat, scope, account, mark, why], id) =>
+    // 세액이 적혀 있지 않은 과세 카드 결제만 합계의 11분의 1로 추정
+    ({ id, src, date, who, memo, amount, vat: vat == null ? Math.round(amount / 11) : vat, guess: vat == null, scope, account, mark, why }));
+
+  const name = s => s.replace(/\(주\)|\s/g, ''), day = s => Date.parse(s) / 864e5;
+  let started = false, answer = '';
+  const off = new Set();
+
+  // 겹친 지출을 찾아 합계 계산. 규칙은 TAX-KIT v1.3.13 engine.js 기준이며 이 예제에 필요한 만큼만 옮김
+  function analyze() {
+    const list = ROWS.map(r => ({ ...r, state: r.scope === 'transfer' ? 'out' : 'in', find: '' })), used = new Set(), finds = [], links = [];
+    const invoices = list.filter(r => r.src === 'invoice'), pays = list.filter(r => r.src !== 'invoice' && r.scope !== 'transfer');
+    const join = (pay, inv) => { pay.state = 'out'; pay.find = `세금계산서(${inv.who} ${inv.date})와 같은 지출이라 계산서로 한 번만 셉니다.`; used.add(inv.id); links.push([pay, inv]); };
+    // 이름과 금액이 같고 45일 안이면 날짜가 가까운 계산서와 연결
+    for (const p of pays) {
+      const inv = invoices.filter(i => !used.has(i.id) && i.amount === p.amount && name(i.who) === name(p.who) && Math.abs(day(i.date) - day(p.date)) <= 45)
+        .sort((a, b) => Math.abs(day(a.date) - day(p.date)) - Math.abs(day(b.date) - day(p.date)))[0];
+      if (inv) join(p, inv);
+    }
+    // 이름이 다른데 금액이 같고 날짜가 가까우면 질문
+    const ask = pays.find(p => p.state === 'in' && invoices.some(i => !used.has(i.id) && i.amount === p.amount && Math.abs(day(i.date) - day(p.date)) <= 3));
+    if (ask) {
+      if (answer === 'same') join(ask, invoices.find(i => !used.has(i.id) && i.amount === ask.amount));
+      else if (!answer) { ask.state = 'held'; ask.find = '같은 지출일 수 있어 답하기 전에는 합계에 넣지 않습니다.'; }
+    }
+    for (const r of list) if (r.scope === 'transfer') { r.find = '카드 내역을 이미 더했으므로 카드대금 출금은 뺍니다.'; finds.push(['집계 제외', r, r.find]); }
+    // 계산서를 합계에서 빼면 이어 둔 결제를 대체 집계
+    for (const [pay, inv] of links) {
+      const swap = off.has(inv.id);
+      if (swap) { pay.state = 'in'; pay.find = `세금계산서(${inv.who} ${inv.date})를 합계에서 빼서 이 결제를 대신 셉니다.`; }
+      finds.push([swap ? '대체 집계' : '중복 제외', pay, pay.find]);
+    }
+    list.forEach((r, n) => {
+      if (list.slice(0, n).some(q => q.src === r.src && q.date === r.date && q.amount === r.amount && name(q.who) === name(r.who))) {
+        r.find = '같은 날 같은 금액 결제가 한 번 더 있습니다. 두 번 산 것인지 확인해 주세요.'; finds.push(['중복 의심', r, r.find, 1]);
+      }
+      if (r.src === 'bank' && r.state === 'in' && !links.some(l => l[0] === r) && r.scope !== 'personal' && r.amount > 30000) {
+        r.find = '연결된 세금계산서가 없습니다. 세금계산서나 현금영수증 등 적격증빙을 챙기세요.'; finds.push(['증빙 누락', r, r.find, 1]);
+      }
+      if (off.has(r.id) && r.state === 'in') r.state = 'off';
+    });
+    const t = { biz: 0, bizN: 0, deduct: 0, other: 0, personal: 0, personalN: 0, review: 0, reviewN: 0, held: 0, check: 0, checkN: 0 }, groups = {};
+    for (const r of list) {
+      if (r.state === 'held') { t.review += r.amount; t.reviewN++; t.held += r.amount; }
+      if (r.state !== 'in') continue;
+      if (r.scope !== 'biz') { t[r.scope] += r.amount; t[r.scope + 'N']++; continue; }
+      const key = r.date.slice(0, 7) + '|' + r.account, g = groups[key] || (groups[key] = { month: r.date.slice(0, 7), account: r.account, count: 0, amount: 0, vat: 0, deduct: 0 });
+      const d = r.mark === 'deduct' ? r.vat : 0;
+      g.count++; g.amount += r.amount; g.vat += r.vat; g.deduct += d;
+      t.biz += r.amount; t.bizN++; t.deduct += d; t.other += r.vat - d;
+      if (r.mark === 'check' && r.vat) { t.check += r.vat; t.checkN++; }
+    }
+    const monthly = Object.values(groups).sort((a, b) => a.month.localeCompare(b.month) || a.account.localeCompare(b.account, 'ko'));
+    const csv = [['월', '계정과목', '건수', '합계금액', '공급가액', '부가세', '공제 후보 세액', '불공제·확인 세액'],
+      ...monthly.map(g => [g.month, g.account, g.count, g.amount, g.amount - g.vat, g.vat, g.deduct, g.vat - g.deduct]),
+      ['합계', '사업경비', t.bizN, t.biz, '', '', t.deduct, t.other],
+      ['확인할 것', '합계에 넣지 않은 금액', t.reviewN, t.review, '', '', '', ''],
+      ['참고', '개인소비', t.personalN, t.personal, '', '', '', ''],
+      ['참고', '확인 필요', t.reviewN, t.review, '', '', '', '']];
+    if (t.checkN) csv.push(['참고', '확인 필요 세액(공제 후보에서 제외)', t.checkN, t.check, '', '', '', '']);
+    return { list, finds, t, csv };
+  }
+
+  const cell = v => typeof v === 'number' ? `<td class="n">${comma(v)}</td>` : `<td>${v}</td>`;
+  function render() {
+    const { list, finds, t, csv } = analyze();
+    $('nums').innerHTML = [['사업경비 합계', t.biz, 'main'], ['공제 후보 부가세', t.deduct, 'main'], ['개인소비', t.personal, ''], ['확인 필요', t.review, '']]
+      .map(([k, v, c]) => `<div class="${c}"><dt>${k}</dt><dd>${won(v)}</dd></div>`).join('');
+    const rest = t.review - t.held;
+    $('wait').textContent = [t.held ? `답을 기다려 합계에 넣지 않은 카드 결제 ${won(t.held)}` : '', rest ? `구분을 정하지 않아 합계에 넣지 않은 거래 ${won(rest)}` : ''].filter(Boolean).join(', ');
+    $('finds').innerHTML = finds.map(([k, r, text, hot]) => `<li><i${hot ? ' class="hot"' : ''}>${k}</i><div>${r.who}<small>${r.date} · ${SRC[r.src]}</small><small>${text}</small></div><b>${won(r.amount)}</b></li>`).join('');
+    $('csv').innerHTML = `<thead><tr>${csv[0].map((h, i) => `<th scope="col"${i > 1 ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${csv.slice(1).map(r => `<tr${r[0] === '합계' ? ' class="sum"' : ''}>${r.map(cell).join('')}</tr>`).join('')}</tbody>`;
+    const focused = document.activeElement && document.activeElement.dataset.row;
+    $('rows').innerHTML = `<thead><tr><th scope="col">포함</th><th scope="col">날짜, 출처</th><th scope="col">거래처</th><th scope="col" class="n">금액</th><th scope="col">구분, 계정과목</th><th scope="col">부가세 판정</th></tr></thead><tbody>${list.map(r => {
+      const fixed = r.state === 'out' || r.state === 'held';
+      return `<tr${r.state === 'in' ? '' : ' class="off"'}><td>${fixed ? (r.state === 'held' ? '답 대기' : '제외') : `<input type="checkbox" data-row="${r.id}" aria-label="${r.date} ${r.who} 포함"${r.state === 'in' ? ' checked' : ''}>`}</td><td>${r.date}<small>${SRC[r.src]}</small></td><td>${r.who}<small>${r.memo}</small></td><td class="n">${comma(r.amount)}<small>세액 ${comma(r.vat)}${r.guess ? ' 추정' : ''}</small></td><td>${SCOPE[r.scope]}<small>${r.account}</small></td><td>${VAT[r.mark]}<small>${r.find || r.why}</small></td></tr>`;
+    }).join('')}</tbody>`;
+    if (focused) { const again = document.querySelector(`[data-row="${focused}"]`); if (again) again.focus({ preventScroll: true }); }
+    $('choices').hidden = !!answer; $('answered').hidden = $('undo').hidden = !answer;
+    $('h-ask').textContent = answer ? '답한 내용입니다' : '카드 결제와 세금계산서가 같은 지출입니까?';
+    $('answered').textContent = answer === 'same' ? '같은 지출로 답하셨습니다. 세금계산서로 한 번만 셉니다.' : '따로 쓴 돈으로 답하셨습니다. 두 건을 모두 셉니다.';
+  }
+
+  $('src').innerHTML = Object.keys(SRC).map(k => { const l = ROWS.filter(r => r.src === k); return `<li><span>${SRC[k]}</span><b>${l.length}건</b><span>${won(l.reduce((s, r) => s + r.amount, 0))}</span></li>`; }).join('');
+  $('before').innerHTML = `<thead><tr><th scope="col">날짜</th><th scope="col">출처</th><th scope="col">거래처</th><th scope="col" class="n">금액</th></tr></thead><tbody>${[...ROWS].sort((a, b) => a.date.localeCompare(b.date)).map(r => `<tr><td>${r.date}</td><td>${SRC[r.src]}</td><td>${r.who}</td><td class="n">${comma(r.amount)}</td></tr>`).join('')}</tbody>`;
+  $('raw').textContent = won(ROWS.reduce((s, r) => s + r.amount, 0));
+  $('run').addEventListener('click', () => {
+    answer = ''; off.clear(); started = true;
+    ['ask', 'result', 'findBox', 'csvBox', 'rowBox'].forEach(id => { $(id).hidden = false; });
+    $('beforeBox').hidden = true;
+    $('run').textContent = '처음부터 다시 정리하기';
+    render();
+    $('h-ask').focus({ preventScroll: true });
+    $('ask').scrollIntoView({ block: 'nearest' });
+  });
+  $('ask').addEventListener('click', e => {
+    const a = e.target.dataset.answer;
+    if (!started || !(a || e.target.id === 'undo')) return;
+    answer = a || ''; render();
+    (answer ? $('undo') : $('h-ask')).focus({ preventScroll: true });
+  });
+  $('rows').addEventListener('change', e => {
+    const id = Number(e.target.dataset.row);
+    if (e.target.checked) off.delete(id); else off.add(id);
+    render();
+  });
+})();
+</script>
+</body>
+</html>

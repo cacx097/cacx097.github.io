@@ -132,13 +132,44 @@ const cards = [["Q01","P","기업공개","기업이 주식을 공개적으로 �
 ["Q58","T","해외주식 양도소득 기본공제","이 연습에서는 한 사람의 과세 대상 양도소득을 합쳐 연 250만 원을 한 번 공제한다고 가정해요.","해당 연도와 거주자 요건, 과세 범위를 확인해요.","증권계좌를 두 개 쓰면 공제도 두 배가 돼요.",false],
 ["Q59","T","손익통산","허용된 범위에서 이익과 손실을 합쳐요.","이 문제에서는 과세 대상 밖의 손실은 빼지 않아요.","통산 가능한 이익 400만 원과 손실 100만 원이면 공제 전 300만 원이에요.",true],
 ["Q60","J","개인종합자산관리계좌 ISA","요건을 갖추면 일부 소득에 세제 혜택이 있는 계좌예요.","가입 조건과 대상 소득, 적용 한도를 확인해요.","어떤 소득이든 전액 비과세예요.",false]]
-const sources = {"P":[["금융위 균등배정","https://www.fsc.go.kr/no010101/76078"],
-["기관 수요예측","https://www.fsc.go.kr/no010101/79873?curPage=5&srchBeginDt=&srchCtgry=&srchEndDt=&srchKey=&srchText="],
-["거래소 상장 안내","https://kind.krx.co.kr/external/dst/guidebook/2024_KRX_guidebook.pdf#page=34"]],"K":[["거래소 신규 상장일 거래","https://regulation.krx.co.kr/contents/RGL/03/03020203/RGL03020203.jsp"]],"V":[["한국거래소 투자지표 산출","https://kind.krx.co.kr/external/dst/guidebook/Investment_Indicators_KOR.pdf#page=1"]],"F":[["재무제표 읽기","https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k"]],"D":[["전자공시","https://dart.fss.or.kr/"],
-["금융위 전환사채와 희석","https://fsc.go.kr/po010105/78478"]],"R":[["투자자 교육 자료의 분산 설명","https://www.investor.gov/introduction-investing/getting-started/asset-allocation?view=full"]],"M":[["금리","https://www.bok.or.kr/portal/bbs/B0000369/view.do?menuNo=201303&nttId=10081805"],
-["통화정책 파급","https://www.bok.or.kr/portal/main/contents.do?menuNo=200289"],
-["환율","https://www.bok.or.kr/portal/bbs/B0000273/view.do?menuNo=700805&nttId=10056517"]],"B":[["FINRA 군중 추종 설명","https://syndication.finra.org/content/following-crowd-investing-and-social-media"],
-["CFA Institute 행동 편향 해설","https://blogs.cfainstitute.org/blog/2012/08/07/investing-roadblocks-how-to-spot-and-avoid-them/"]],"T":[["국세청 양도소득 계산","https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=8800&mi=12274"]],"J":[["조세특례제한법 제91조의18","https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1021859593"]]}
+const sources = {
+  "P": [
+    "금융위 균등배정",
+    "기관 수요예측",
+    "거래소 상장 안내"
+  ],
+  "K": [
+    "거래소 신규 상장일 거래"
+  ],
+  "V": [
+    "한국거래소 투자지표 산출"
+  ],
+  "F": [
+    "재무제표 읽기"
+  ],
+  "D": [
+    "전자공시",
+    "금융위 전환사채와 희석"
+  ],
+  "R": [
+    "투자자 교육 자료의 분산 설명"
+  ],
+  "M": [
+    "금리",
+    "통화정책 파급",
+    "환율"
+  ],
+  "B": [
+    "FINRA 군중 추종 설명",
+    "CFA Institute 행동 편향 해설"
+  ],
+  "T": [
+    "국세청 양도소득 계산"
+  ],
+  "J": [
+    "조세특례제한법 제91조의18"
+  ]
+}
 
 return {companies,crew,titles,cards,sources}
 })();
@@ -1229,7 +1260,7 @@ function postDeck(day,en=false){
   const ids=draw(day,1,companies.length),events=draw(day,2,headlines.length),lessons=draw(day,3,questions.length)
   const t=(a,b)=>en?b:a
   return {
-    title:t('오늘의 공모주 3분 챌린지','Daily IPO Sprint · 3 min'),
+    title:t('공모주 일일 도전 · 3분','Daily IPO Sprint · 3 min'),
     rules:t('가상 자금 9만 원을 세 종목에 3만 원씩 나눠요. 뉴스마다 매도 시점을 고르거나 쉬세요. 전체 수익률에 정답당 1%p를 더해요.',
       'Each offer gets 30,000 of your 90,000 credits. Read the news and choose when to sell or sit out. Each correct answer adds one percentage point to your return.'),
     base:t('수익률','Return'),bonus:100,format:percent,unit:t('퀴즈','Quiz'),
@@ -2191,7 +2222,7 @@ function screen(root,u,now){
     const c=all.find(item=>item.termId==='Q'+String(n).padStart(2,'0'))
     return '<aside class="tip">'+note(t(ko,eng))+note(t('확인할 점 · ','Check · ')+t(check,verify))+(c?term(n,c.term):'')+'</aside>'
   }
-  const info=c=>note(c.lines[0])+note(c.lines[1])+note(t('근거 ','Source ')+c.sourceKey+' · '+(en?c.topic:sources[c.sourceKey].map(x=>x[0]).join(' / '))+' · '+c.validThrough)
+  const info=c=>note(c.lines[0])+note(c.lines[1])+note(t('근거 ','Source ')+c.sourceKey+' · '+(en?c.topic:sources[c.sourceKey].join(' / '))+' · '+c.validThrough)
   const quiz=(c,extra='')=>c?card(c.term,info(c)+extra+note(t('확인 문제 · ','True or false · ')+c.statement)+row(button('answer',t('참','True'),c.id+'1'),button('answer',t('거짓','False'),c.id+'0'))):card(t('다음 문제를 준비하고 있어요.','No current question.'))
   function report(r){
     const stat=(m,rate=false)=>!m.total?t('아직 비교할 기록이 없어요.','No samples yet.'):m.total<5?m.total+t('건',' samples'):(rate?'':m.n+'/'+m.total+' · ')+percent(m.bp)

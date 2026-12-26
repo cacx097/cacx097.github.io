@@ -1,6 +1,6 @@
 const scope = self.registration.scope
 const prefix = 'odd-shop:' + scope + ':static:'
-const VERSION = 3
+const VERSION = 4
 const CACHE = prefix + VERSION
 // 공개 경로에서 실제로 쓰던 이름만 이전 대상으로 삼는다.
 const legacy = new Set(['odd-shop-mx7n25e1', 'odd-shop-static-2'])

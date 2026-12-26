@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJveC3X+JUa7tE9NAz5DzhtzHivGUGmKn1rgi8xkxY4=' 'sha256-y56tWFA5OGunI4pQfLWk2KtDYe3KM+qRQlsYDOCp4L8='; style-src 'sha256-Kq0swus1RBQb6oGfGtsnQRRlkCeOb4A8bWXx3owckiU='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="작업과 단가를 적으면 공급가액, 부가세 10%, 합계를 원 단위로 계산하고 A4 견적서로 인쇄해 보는 체험 페이지입니다.">
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://cacx097.github.io/quote-demo/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="견적서 부가세 계산과 A4 인쇄 체험">
+<meta property="og:description" content="작업과 단가를 적으면 공급가액, 부가세 10%, 합계를 원 단위로 계산하고 A4 견적서로 인쇄해 보는 체험 페이지입니다.">
+<meta property="og:url" content="https://cacx097.github.io/quote-demo/">
+<meta property="og:image" content="https://cacx097.github.io/solo-pack/preview.png">
+<meta property="og:image:alt" content="견적과 청구부터 장부까지 여섯 가지 업무를 고르는 체험 화면">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "견적서 부가세 계산과 A4 인쇄 체험",
+  "description": "작업과 단가를 적으면 공급가액, 부가세 10%, 합계를 원 단위로 계산하고 A4 견적서로 인쇄해 보는 체험 페이지입니다.",
+  "url": "https://cacx097.github.io/quote-demo/",
+  "inLanguage": "ko",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web"
+}
+</script>
+<title>견적서 부가세 계산과 A4 인쇄 체험</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--sub:#4a5762;--teal:#0f6f78;--teal-dark:#0a5058;--green:#0a3a35;--gold:#f2c14e;--line:#c9d6da;--bg:#e6f0f2;--red:#a8280f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd,fieldset{margin:0}
+.safe{background:var(--green);color:#fff;text-align:center;padding:9px 16px;font-size:15px;font-weight:700}
+main{max-width:1200px;margin:auto;padding:24px 24px 56px}
+h1{font-size:clamp(25px,3.2vw,37px);line-height:1.28;letter-spacing:-.04em}
+h2{font-size:21px;letter-spacing:-.03em;line-height:1.35}
+h3{font-size:17px;line-height:1.4}
+.lead{margin-top:6px;color:var(--sub)}
+.tip{margin-top:8px;font-size:14px;color:var(--sub)}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+button,.btn{font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:8px 16px;border-radius:8px;text-align:center;text-decoration:none;cursor:pointer}
+.go{border:0;background:var(--teal);color:#fff;font-size:18px;min-height:50px}.go:hover{background:var(--teal-dark)}
+.plain{border:2px solid var(--teal);background:#fff;color:var(--teal-dark)}.plain:hover{background:#dff0f1}
+:is(button,a,input,select,.scroll):focus-visible{outline:3px solid #b86e00;outline-offset:2px}
+input:not([type=checkbox],[type=radio]),select{font:inherit;width:100%;min-height:46px;padding:6px 10px;border:2px solid #8aa3aa;border-radius:8px;color:var(--ink);background:#fff}
+.err{color:var(--red);font-weight:700;font-size:15px;margin-top:8px}.err:empty{display:none}
+.nums{display:grid;gap:10px;margin-top:12px}
+.nums div{padding:10px 14px;background:#f2f7f8;border-top:5px solid #8aa3aa}
+.nums .main{background:#dff0f1;border-top-color:var(--teal)}
+.nums dt{font-size:14px;color:var(--sub)}
+.nums dd{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nums small{display:block;font-size:14px;color:var(--sub)}
+table{border-collapse:collapse;width:100%}
+.scroll{overflow-x:auto}
+.buy{background:var(--green);border-color:var(--green);color:#fff}
+.buy h2{color:var(--gold)}.buy .tip{color:#d5e4e1}
+.vs{margin-top:10px;font-size:15px;line-height:1.45}
+.vs th,.vs td{padding:8px 6px;border-bottom:1px solid #3c635e;text-align:left;vertical-align:top}.vs th{font-weight:400;color:#d5e4e1;width:27%}
+.vs thead th{color:#fff;font-weight:700}.vs td:last-child,.vs thead th:last-child{color:#ffdf93;font-weight:700}
+.buy .btn{margin-top:14px;min-height:50px;background:var(--gold);color:#0a2f2b;font-size:17px}.buy .btn:hover{background:#ffd470}
+.buy .free{background:transparent;color:#fff;border:2px solid #9dbab5;margin-top:10px;font-size:16px}.buy .free:hover{background:#17504a}
+footer{margin-top:24px;font-size:14px;color:var(--sub);display:grid;gap:4px}
+footer a{color:var(--teal-dark);display:inline-block;padding:4px 0}
+@media(max-width:900px){main{padding:18px 14px 44px}.box{padding:16px}}
+@media(max-width:560px){.safe{font-size:14px}.nums dd{font-size:18px}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:18px 24px;margin-top:18px;align-items:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+label{font-size:14px;font-weight:700}
+.line{margin-top:10px;padding:10px 12px 12px;background:#f2f7f8;border-top:5px solid #8aa3aa;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.1fr);gap:6px 10px}
+.line .name{grid-column:1/3}.line .amt{display:flex;flex-direction:column;justify-content:flex-end;text-align:right;font-size:14px;color:var(--sub)}
+.line .amt b{font-size:19px;color:var(--ink);line-height:46px;font-variant-numeric:tabular-nums}
+.line input,.line select{font-size:16px;min-height:44px}.line .num{text-align:right}
+.line .del{grid-column:1/-1;min-height:44px;border:0;background:transparent;color:var(--red);font-size:14px;width:auto;justify-self:end;padding:4px 8px;text-decoration:underline}
+.add{margin-top:10px}
+.nums{margin:0;grid-template-columns:1fr 1fr 1.3fr}.nums .main dd{font-size:23px}
+.out{position:sticky;top:16px;display:grid;gap:12px}
+.paper{background:#fff;border:1px solid #8aa3aa;box-shadow:0 6px 18px #0a3a3522;padding:26px 24px}
+.doc{color:#111;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+.doc h2{font-size:26px;letter-spacing:.3em}
+.doc .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid var(--teal);padding-bottom:8px}
+.doc .job{font-weight:700}
+.doc .meta{width:auto;font-size:12px}.doc .meta :is(th,td){white-space:nowrap}.doc .meta th{text-align:left;padding-right:10px;font-weight:400;color:#44505a}
+.doc .side{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin:12px 0}
+.doc .to b{font-size:18px}
+.doc .from th,.doc .from td{border:1px solid #8b969e;padding:3px 6px;text-align:left;font-weight:400}.doc .from th{background:#eef3f3;white-space:nowrap}
+.doc .sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:8px 12px;background:#dff0f1;font-weight:700}
+.doc .sum span:last-child{font-size:20px}.doc .sum small{font-weight:400;margin-left:6px;font-size:12px}
+.doc .items{margin-top:12px}.doc .items th,.doc .items td{border:1px solid #8b969e;padding:5px 6px;text-align:left}
+.doc .items th{background:var(--teal-dark);color:#fff}.doc .items .n{text-align:right;white-space:nowrap}
+.doc .total{width:58%;min-width:210px;margin:10px 0 0 auto}.doc .total th,.doc .total td{padding:4px 6px;border-bottom:1px solid #b9c6cc;text-align:left;font-weight:400}.doc .total td{text-align:right}
+.doc .total .strong :is(th,td){font-weight:700;font-size:16px;border-bottom:2px solid #111}
+.doc .note{margin-top:14px;font-size:12px;color:#44505a}
+.buy{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px 36px;align-items:center}
+.price{font-size:32px;font-weight:700;line-height:1.3;letter-spacing:-.03em}
+@media(max-width:900px){.grid,.buy{grid-template-columns:minmax(0,1fr)}.out{position:static}}
+@media(max-width:560px){
+  .line{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr)}.line select{padding:6px 4px}.wide{grid-template-columns:minmax(0,1fr)}
+  .paper{padding:16px 12px}.doc .side{grid-template-columns:minmax(0,1fr)}.doc h2{font-size:22px}.doc .items .spec{display:none}
+  .doc{font-size:12.5px}.nums{grid-template-columns:1fr 1fr}.nums .main{grid-column:1/-1}.doc .total{width:100%}
+}
+@page{size:A4;margin:15mm 14mm}
+@media print{
+  body{background:#fff}main{padding:0;max-width:none}
+  .safe,.lead,h1,.edit,.buy,footer,.out>:not(.paper){display:none!important}
+  .grid{display:block;margin:0}.out{position:static;display:block}.paper{border:0;box-shadow:none;padding:0}
+  .doc{font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}.doc .side{grid-template-columns:1fr 1.2fr}.doc .items .spec{display:table-cell}.doc .total{width:58%}.doc tr{break-inside:avoid}
+}
+.skip{position:fixed;top:8px;left:8px;z-index:9999;padding:10px 16px;background:white;color:#0a5058}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
+.skip:focus{outline:3px solid #0a5058}
+@media print{.skip{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">본문으로 이동</a>
+<p class="safe">브라우저 안에서만 계산되며 입력한 내용이 외부 서버로 전송되지 않습니다</p>
+<main id="content" tabindex="-1">
+  <h1>단가를 적으면 부가세까지 맞춘 견적서가 완성됩니다</h1>
+  <p class="lead">QUOTE-KIT 정식판을 판매하는 제작자의 체험 페이지입니다. 채워 둔 거래처는 모두 가상이고 로그인은 없습니다.</p>
+
+  <div class="grid">
+    <section class="box edit" aria-labelledby="h-edit">
+      <h2 id="h-edit">숫자를 바꿔 보세요</h2>
+      <div class="two">
+        <label>거래처<input id="client" maxlength="30" autocomplete="off" value="가나상사"></label>
+        <label>과세 방식<select id="mode"><option value="vat_excl">부가세 별도</option><option value="vat_incl">부가세 포함</option><option value="none">부가세 미표기(간이·면세)</option></select></label>
+      </div>
+      <div id="lines"></div>
+      <button type="button" class="plain add" id="add">작업 한 줄 더하기</button>
+      <div class="two wide">
+        <label>빼 주는 금액(원)<input id="adjust" inputmode="numeric" maxlength="15" autocomplete="off" value="68,000"></label>
+        <label>작업명<input id="title" maxlength="40" autocomplete="off" value="브랜드 로고와 명함 디자인"></label>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+    </section>
+
+    <div class="out">
+      <dl class="nums" id="nums" aria-live="polite"></dl>
+      <button type="button" class="go" id="print">A4로 인쇄하거나 PDF로 저장</button>
+      <section class="paper" aria-label="견적서 미리보기"><div class="doc" id="doc"></div></section>
+      <p class="tip">인쇄 창에서 종이는 A4, 대상은 PDF로 저장을 고르세요. 이 페이지는 적은 내용을 저장하지 않습니다.</p>
+    </div>
+  </div>
+
+  <section class="box buy" aria-labelledby="h-buy">
+    <div>
+      <h2 id="h-buy">견적 뒤의 계약과 수정까지 챙기신다면</h2>
+      <table class="vs">
+        <thead><tr><th scope="col">구분</th><th scope="col">이 체험</th><th scope="col">정식판</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">견적서</th><td>6줄, 인쇄</td><td>인쇄, 엑셀(xlsx), 지급 일정, 프리랜서 원천징수</td></tr>
+          <tr><th scope="row">단가</th><td>직접 입력</td><td>내 시간당 단가와 마진 계산, 단가표</td></tr>
+          <tr><th scope="row">계약서</th><td>제공하지 않습니다</td><td>용역계약서 인쇄와 워드용 파일(rtf)</td></tr>
+          <tr><th scope="row">수정 요청</th><td>제공하지 않습니다</td><td>남은 횟수와 추가 작업 확인서</td></tr>
+          <tr><th scope="row">저장</th><td>창을 닫으면 사라집니다</td><td>이 PC 브라우저와 백업 파일</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <p class="price">12,900원</p>
+      <a class="btn" href="https://ctee.kr/item/store/136149" rel="noopener noreferrer">정식판 12,900원 자세히 보기</a>
+      <p class="tip">세금계산서와 발주서 기능은 두 버전 모두 지원하지 않습니다. 세금계산서는 홈택스에서 직접 발행하셔야 합니다.</p>
+      <p class="tip">PC의 Edge나 Chrome에서 여는 HTML 도구이며, 파일을 받을 때 크티 로그인이 필요할 수 있습니다. 판매자 정보와 환불 안내는 크티 상품 페이지에 있습니다.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>부가세 별도는 공급가액의 10%에서 원 미만을 버리고, 부가세 포함은 합계의 11분의 10을 원 단위로 반올림해 공급가액으로 하고, 나머지 11분의 1가량을 부가세로 합니다.</p>
+    <p>이 도구는 세무 대리나 법률 자문이 아닙니다. 이 페이지와 도구는 대부분 AI로 만들었습니다.</p>
+    <p><a href="../solo-pack/index.html">다른 실무 키트 체험도 보기</a></p>
+  </footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const comma = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','), won = n => comma(n) + '원';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MAX = 1e11, UNITS = ['시간', '일', '건', '종', '개', '세트', '장', '쪽', '분', '회', '월', '식'];
+  const SUM = { vat_excl: '부가세 포함', vat_incl: '부가세 포함', none: '부가세 미표기' };
+
+  // 계산 규칙은 QUOTE-KIT v1.1.7 기준이며 이 체험에 필요한 만큼만 옮김
+  function parseAmount(v) {
+    const s = String(v).replace(/[₩원,\s]/g, '');
+    if (!/^\d+(\.\d+)?$/.test(s)) return null;
+    const n = Math.round(parseFloat(s));
+    return Number.isSafeInteger(n) ? n : null;
+  }
+  function parseQty(v) {
+    const s = String(v).replace(/[,\s]/g, '');
+    if (!/^\d+(\.\d+)?$/.test(s)) return null;
+    const n = parseFloat(s);
+    return n <= 1e9 && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6 ? n : null;
+  }
+  function lineAmount(qty, price) {
+    if (!(qty > 0)) throw new RangeError('수량은 0보다 큰 숫자로, 소수점 둘째 자리까지 적어 주세요');
+    if (price == null) throw new RangeError('단가는 0 이상의 원 단위 숫자로 적어 주세요');
+    const amount = Math.round(Math.round(qty * 100) * price / 100);
+    if (amount > MAX) throw new RangeError('한 줄 금액은 1,000억원까지 적을 수 있습니다');
+    return amount;
+  }
+  function taxParts(subtotal, mode) {
+    if (mode === 'vat_excl') { const vat = Math.floor(subtotal / 10); return { supply: subtotal, vat, total: subtotal + vat }; }
+    if (mode === 'vat_incl') { const supply = Math.round(subtotal * 10 / 11); return { supply, vat: subtotal - supply, total: subtotal }; }
+    return { supply: subtotal, vat: 0, total: subtotal };
+  }
+  function quote(items, adjust, mode) {
+    const lines = items.map(i => ({ ...i, amount: lineAmount(i.qty, i.price) })), gross = lines.reduce((s, l) => s + l.amount, 0);
+    if (adjust == null) throw new RangeError('빼는 금액은 0원 이상으로 적어 주세요');
+    if (adjust > gross) throw new RangeError('빼는 금액이 작업 금액보다 큽니다');
+    const t = taxParts(gross - adjust, mode);
+    if (t.total > MAX) throw new RangeError('견적 합계는 1,000억원까지 계산합니다');
+    return { lines, gross, adjust, ...t };
+  }
+  function korean(n) {
+    if (!n) return '영';
+    const digit = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], small = ['', '십', '백', '천'], big = ['', '만', '억', '조'];
+    let out = '';
+    for (let g = 0; n > 0; g++, n = Math.floor(n / 10000)) {
+      let part = '';
+      String(n % 10000).split('').reverse().forEach((d, i) => { if (d !== '0') part = digit[+d] + small[i] + part; });
+      if (part) out = part + big[g] + out;
+    }
+    return out;
+  }
+
+  let items = [
+    { name: '로고 디자인', spec: '시안 2종, 확정 1종', unit: '시간', qty: '24', price: '56,000' },
+    { name: '명함 디자인', spec: '앞뒤 양면', unit: '종', qty: '2', price: '150,000' },
+    { name: '인쇄 감리', spec: '인쇄소 방문', unit: '일', qty: '0.5', price: '448,000' }
+  ];
+  function drawLines() {
+    $('lines').innerHTML = items.map((x, i) => `<div class="line" role="group" aria-label="${i + 1}번째 작업">
+      <label class="name">작업 ${i + 1}<input data-i="${i}" data-k="name" maxlength="30" autocomplete="off" value="${esc(x.name)}"></label><p class="amt">금액<b data-amt="${i}"></b></p>
+      <label>수량<input class="num" data-i="${i}" data-k="qty" inputmode="decimal" maxlength="12" autocomplete="off" value="${esc(x.qty)}"></label><label>단위<select data-i="${i}" data-k="unit">${UNITS.map(u => `<option${u === x.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
+      <label>단가(원)<input class="num" data-i="${i}" data-k="price" inputmode="numeric" maxlength="15" autocomplete="off" value="${esc(x.price)}"></label>${items.length > 1 ? `<button type="button" class="del" data-del="${i}">${i + 1}행 삭제</button>` : ''}</div>`).join('');
+    $('add').hidden = items.length >= 6;
+  }
+  function render() {
+    const mode = $('mode').value, list = items.map(x => ({ ...x, qty: parseQty(x.qty), price: parseAmount(x.price) }));
+    list.forEach((x, i) => { let v = '확인'; try { v = comma(lineAmount(x.qty, x.price)); } catch (e) { if (!(e instanceof RangeError)) throw e; } document.querySelector(`[data-amt="${i}"]`).textContent = v; });
+    let c;
+    try { c = quote(list, $('adjust').value.trim() ? parseAmount($('adjust').value) : 0, mode); $('err').textContent = ''; } catch (e) { if (!(e instanceof RangeError)) throw e; $('err').textContent = e.message + '.'; }
+    $('nums').hidden = !c; $('print').disabled = !c; document.querySelector('.paper').hidden = !c;
+    $('print').textContent = c ? 'A4로 인쇄하거나 PDF로 저장' : '숫자를 고치면 인쇄할 수 있습니다';
+    if (!c) return;
+    const vat = mode !== 'none';
+    $('nums').innerHTML = (vat ? [['공급가액', c.supply, ''], ['부가세', c.vat, ''], ['합계', c.total, 'main']] : [['합계', c.total, 'main']]).map(([k, v, cls]) => `<div class="${cls}"><dt>${k}</dt><dd>${won(v)}</dd></div>`).join('');
+    const rows = (c.adjust ? [['작업 금액', c.gross], ['조정', -c.adjust]] : []).concat(vat ? [['공급가액', c.supply], ['부가세', c.vat]] : [], [['합계', c.total, true]]);
+    $('doc').innerHTML = `<div class="head"><div><h2>견적서</h2><p class="job">${esc($('title').value)}</p></div><table class="meta"><tbody><tr><th scope="row">견적 번호</th><td>Q-2027-0001</td></tr><tr><th scope="row">견적일</th><td>2027년 1월 5일</td></tr><tr><th scope="row">유효기간</th><td>2027년 1월 19일까지</td></tr></tbody></table></div>
+      <div class="side"><div class="to"><p><b>${esc($('client').value)}</b> 귀하</p><p>아래와 같이 견적합니다.</p></div><table class="from"><tbody><tr><th scope="row">상호</th><td>예시디자인스튜디오</td></tr><tr><th scope="row">성명</th><td>홍길동 (인)</td></tr><tr><th scope="row">주소</th><td>서울시 예시구 예시로 12, 3층</td></tr></tbody></table></div>
+      <p class="sum"><span>일금 ${korean(c.total)}원정</span><span>₩${comma(c.total)}<small>${SUM[mode]}</small></span></p>
+      <table class="items"><thead><tr><th scope="col">작업</th><th scope="col" class="spec">설명</th><th scope="col">수량</th><th scope="col">단가</th><th scope="col">${mode === 'vat_excl' ? '공급가액' : '금액'}</th></tr></thead><tbody>${c.lines.map(l => `<tr><td>${esc(l.name)}</td><td class="spec">${esc(l.spec)}</td><td class="n">${Math.round(l.qty * 100) / 100}${l.unit}</td><td class="n">${comma(l.price)}</td><td class="n">${comma(l.amount)}</td></tr>`).join('')}</tbody></table>
+      <table class="total"><tbody>${rows.map(r => `<tr${r[2] ? ' class="strong"' : ''}><th scope="row">${r[0]}</th><td>${r[1] < 0 ? '-' : ''}${comma(Math.abs(r[1]))}</td></tr>`).join('')}</tbody></table>
+      <p class="note">이 견적서는 금액과 작업 범위를 알리는 문서이며 세금계산서나 현금영수증을 대신하지 않습니다.</p>`;
+  }
+  $('lines').addEventListener('input', e => { const { i, k } = e.target.dataset; if (k) { items[i][k] = e.target.value; render(); } });
+  $('lines').addEventListener('focusout', e => {
+    if (e.target.dataset.k !== 'price') return;
+    const n = parseAmount(e.target.value); if (n != null) items[e.target.dataset.i].price = e.target.value = comma(n);
+  });
+  $('lines').addEventListener('click', e => {
+    if (!e.target.dataset.del) return;
+    items.splice(+e.target.dataset.del, 1); drawLines(); render(); $('add').focus({ preventScroll: true });
+  });
+  $('add').addEventListener('click', () => { items.push({ name: '추가 작업', spec: '', unit: '건', qty: '1', price: '100,000' }); drawLines(); render(); $('lines').lastElementChild.querySelector('input').focus(); });
+  ['client', 'title', 'adjust', 'mode'].forEach(id => $(id).addEventListener('input', render));
+  $('print').addEventListener('click', () => print());
+  drawLines(); render();
+})();
+</script>
+</body>
+</html>

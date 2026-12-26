@@ -1,0 +1,2 @@
+# 배포본과 작업 사본에서 script integrity를 계산하는 바이트를 일치시킨다.
+*.js text eol=lf

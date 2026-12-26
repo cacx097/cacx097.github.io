@@ -1,1 +1,86 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; img-src &#39;self&#39; data:; object-src &#39;none&#39;; base-uri &#39;none&#39;; connect-src &#39;self&#39; https://sdk.onestore.co.kr https://*.onestore.net https://*.onestore.co.kr; script-src &#39;self&#39; https://h5sdk.onestore.net https://sdk.onestore.co.kr"><title>별가루 빵 야시장</title><meta name="theme-color" content="#291d38"><link rel="stylesheet" href="./style.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"별가루 빵 야시장","inLanguage":"ko","gamePlatform":"Web","genre":"Simulation"}</script><script id="atlas" type="application/json">{"naru":[[12,4,337,486],[366,9,354,475],[734,4,341,485],[1146,5,241,484]],"guests":[[9,14,186,196],[213,14,185,195],[417,13,186,197],[4,228,196,216],[208,228,195,216],[413,228,194,216],[15,452,174,216],[218,452,175,216],[422,452,175,216],[15,676,173,216],[220,676,172,216],[423,676,173,216]],"bread":[[13,31,152,104],[185,26,167,114],[364,26,166,113],[543,23,167,120],[723,16,165,134],[9,196,161,105],[183,192,171,114],[362,192,171,113],[541,186,171,125],[720,186,170,126],[13,345,152,139],[190,343,156,144],[370,343,155,144],[545,337,162,155],[729,336,153,158],[8,522,162,118],[183,517,171,127],[362,518,170,126],[541,518,170,126],[720,518,170,126],[11,686,156,122],[187,684,162,126],[367,684,161,126],[542,678,168,137],[725,677,161,140],[17,853,145,119],[191,850,155,125],[370,851,154,124],[547,846,159,133],[729,845,153,135]],"icons":[[12,11,128,122],[174,19,110,106],[333,13,98,117],[503,26,65,91],[644,16,89,112],[792,8,99,128],[23,166,106,100],[170,152,119,128],[332,153,100,126],[474,168,123,95],[617,160,143,112],[769,169,144,94],[13,304,127,112],[170,309,118,102],[346,303,72,113],[481,345,108,29],[635,294,106,131],[787,294,109,132],[39,439,75,130],[190,439,78,130],[348,449,68,110],[469,440,132,127],[616,472,145,63],[787,447,108,114],[13,582,127,132],[164,590,131,116],[316,585,132,126],[475,584,120,128],[630,583,117,129],[781,599,121,98],[28,743,96,97],[161,724,136,136],[322,743,121,97],[479,746,112,92],[637,741,102,101],[780,729,122,125]]}</script><link rel="icon" href="data:,"><script type="module" src="./onestore.js"></script></head><body class="bread"><main><div id="frame"><header><div id="status"></div><div id="prefs"></div></header><section id="stage"><div id="art"></div><canvas role="img" id="canvas"></canvas><div id="slip"></div></section><section id="panel"></section><output id="live" aria-live="polite"></output><small id="hint"></small><nav id="nav"></nav></div></main><div id="error" role="alert"></div><dialog id="resetDialog" aria-labelledby="resetTitle"><h2 id="resetTitle">처음부터 시작할까요?</h2><p>이 기기의 별과 레시피, 야시장 기록이 모두 사라져요.</p><div class="row"><button data-a="cancelReset">취소</button><button data-a="resetYes">모두 초기화</button></div></dialog><script src="./game.js"></script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self' 'sha256-/kpoSAbI+DOqNHcb0t8oKUrxln9LlIrdes6o1r3zxp0='; connect-src https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js; worker-src 'self'; script-src 'sha256-RLQbrgP6FYUJks8vZ2LevuYy0Q1PHRCoBoY7xoaVyYA=' 'sha256-lW9vUL3OsMqNBod+QOo8OjcV1PgbgsMuvkYCgjlrdBI=' https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js 'sha256-Yr1XuOr0NJN1lQiKiXjaTCCietek+9t2KzBZXbvqpMk=' 'sha256-pRErvwaCN6tWVw4zzLHmasfkQF+PUiPFxSpqLG+nJEc='">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#291d38">
+<title>별가루 빵 야시장</title>
+<meta name="description" content="빵을 구워 손님에게 건네고 모은 별로 가판을 수리하며 새 레시피를 여는 야시장 게임입니다.">
+<link rel="canonical" href="https://cacx097.github.io/stardust-bakery/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="별가루 빵 야시장">
+<meta property="og:description" content="빵을 구워 손님에게 건네고 모은 별로 가판을 수리하며 새 레시피를 여는 야시장 게임입니다.">
+<meta property="og:url" content="https://cacx097.github.io/stardust-bakery/">
+<meta property="og:image" content="https://cacx097.github.io/stardust-bakery/art-sky.webp">
+<meta property="og:image:alt" content="야시장 위로 별이 빛나는 밤하늘">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "별가루 빵 야시장",
+  "description": "빵을 구워 손님에게 건네고 모은 별로 가판을 수리하며 새 레시피를 여는 야시장 게임입니다.",
+  "url": "https://cacx097.github.io/stardust-bakery/",
+  "inLanguage": "ko",
+  "genre": "Simulation",
+  "gamePlatform": "Web"
+}
+</script>
+<script id="atlas" type="application/json">{"naru":[[12,4,337,486],[366,9,354,475],[734,4,341,485],[1146,5,241,484]],"guests":[[9,14,186,196],[213,14,185,195],[417,13,186,197],[4,228,196,216],[208,228,195,216],[413,228,194,216],[15,452,174,216],[218,452,175,216],[422,452,175,216],[15,676,173,216],[220,676,172,216],[423,676,173,216]],"bread":[[13,31,152,104],[185,26,167,114],[364,26,166,113],[543,23,167,120],[723,16,165,134],[9,196,161,105],[183,192,171,114],[362,192,171,113],[541,186,171,125],[720,186,170,126],[13,345,152,139],[190,343,156,144],[370,343,155,144],[545,337,162,155],[729,336,153,158],[8,522,162,118],[183,517,171,127],[362,518,170,126],[541,518,170,126],[720,518,170,126],[11,686,156,122],[187,684,162,126],[367,684,161,126],[542,678,168,137],[725,677,161,140],[17,853,145,119],[191,850,155,125],[370,851,154,124],[547,846,159,133],[729,845,153,135]],"icons":[[12,11,128,122],[174,19,110,106],[333,13,98,117],[503,26,65,91],[644,16,89,112],[792,8,99,128],[23,166,106,100],[170,152,119,128],[332,153,100,126],[474,168,123,95],[617,160,143,112],[769,169,144,94],[13,304,127,112],[170,309,118,102],[346,303,72,113],[481,345,108,29],[635,294,106,131],[787,294,109,132],[39,439,75,130],[190,439,78,130],[348,449,68,110],[469,440,132,127],[616,472,145,63],[787,447,108,114],[13,582,127,132],[164,590,131,116],[316,585,132,126],[475,584,120,128],[630,583,117,129],[781,599,121,98],[28,743,96,97],[161,724,136,136],[322,743,121,97],[479,746,112,92],[637,741,102,101],[780,729,122,125]]}</script>
+<link rel="icon" href="./art-bread.webp">
+<link rel="preload" as="image" href="./art-sky.webp" referrerpolicy="no-referrer">
+<link rel="preload" as="image" href="./art-oven.webp" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="./style.css">
+<style>
+body{background:#2c2944 url(art-sky.webp) center top/cover}
+#stage{background:#312844 url(art-sky.webp) center top/cover}
+nav:after{background:#835538 url(art-oven.webp) center bottom/100% 1600%}
+nav{background:linear-gradient(#ebb87955,#974e30aa),url(art-oven.webp) center bottom/100% 1600%}
+.naru0,.naru1,.naru2,.naru3{background-image:url(art-naru.webp)}
+.guests0,.guests1,.guests2,.guests3,.guests4,.guests5,.guests6,.guests7,.guests8,.guests9,.guests10,.guests11{background-image:url(art-guests.webp)}
+.bread0,.bread1,.bread2,.bread3,.bread4,.bread5,.bread6,.bread7,.bread8,.bread9,.bread10,.bread11,.bread12,.bread13,.bread14,.bread15,.bread16,.bread17,.bread18,.bread19,.bread20,.bread21,.bread22,.bread23,.bread24,.bread25,.bread26,.bread27,.bread28,.bread29{background-image:url(art-bread.webp)}
+.icons0,.icons1,.icons2,.icons3,.icons4,.icons5,.icons6,.icons7,.icons8,.icons9,.icons10,.icons11,.icons12,.icons13,.icons14,.icons15,.icons16,.icons17,.icons18,.icons19,.icons20,.icons21,.icons22,.icons23,.icons24,.icons25,.icons26,.icons27,.icons28,.icons29,.icons30,.icons31,.icons32,.icons33,.icons34,.icons35{background-image:url(art-icons.webp)}
+.skip{position:fixed;top:8px;left:8px;z-index:9999;padding:10px 16px;background:white;color:#0a5058}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
+.skip:focus{outline:3px solid #0a5058}
+@media print{.skip{display:none}}
+.game-name{position:absolute;top:0;left:0;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+body:has(main h1) .game-name{display:none}
+button:focus-visible{outline:3px solid white;outline-offset:-3px;box-shadow:0 0 0 3px #0a5058}
+</style>
+<script type="module" integrity="sha256-Yr1XuOr0NJN1lQiKiXjaTCCietek+9t2KzBZXbvqpMk=" src="./onestore.js"></script>
+<script type="module" integrity="sha256-pRErvwaCN6tWVw4zzLHmasfkQF+PUiPFxSpqLG+nJEc=" src="./game.js"></script>
+</head>
+<body class="bread">
+<a class="skip" href="#content">본문으로 이동</a>
+<h1 class="game-name">별가루 빵 야시장</h1>
+<main id="content" tabindex="-1">
+<div id="frame">
+<header>
+<div id="status"></div>
+<div id="prefs"></div>
+</header>
+<section id="stage">
+<div id="art"></div>
+<canvas role="img" id="canvas"></canvas>
+<div id="slip"></div>
+</section>
+<section id="panel"></section>
+<output id="live" aria-live="polite"></output>
+<small id="hint"></small>
+<nav id="nav"></nav>
+</div>
+</main>
+<div id="error" role="alert"></div>
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+<h2 id="resetTitle">처음부터 시작할까요?</h2>
+<p>이 기기의 별과 레시피, 야시장 기록이 모두 사라져요.</p>
+<div class="row">
+<button data-a="cancelReset">취소</button>
+<button data-a="resetYes">모두 초기화</button>
+</div>
+</dialog>
+</body>
+</html>

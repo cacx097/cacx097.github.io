@@ -2,7 +2,7 @@ import test from 'node:test'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { runInNewContext } from 'node:vm'
 
@@ -21,14 +21,32 @@ const meta = (page, name) => tags(page, 'meta').filter(m => (m.name || m.propert
 const css = read('site.css')
 const manifest = JSON.parse(read('odd-shop/manifest.webmanifest'))
 
-test('공개된 네 문서의 언어, 제목, 확대, 대표 주소, 공유 정보, 구조화 데이터와 사이트맵', () => {
-  assert.deepEqual(Object.keys(pages).sort(), ['index.html', 'odd-shop/index.html', 'odd-shop/privacy.html', 'privacy.html'])
-  assert.equal(new Set(Object.values(pages).map(p => p.title)).size, 4)
+const hub = 'solo-pack/index.html'
+const products = {
+  'bill-demo': [136120, 136128],
+  'bookkeep-demo': [136233],
+  'match-demo': [136141, 136143],
+  'payroll-demo': [136211],
+  'quote-demo': [136149],
+  'tax-demo': [136133, 136136],
+}
+const demos = Object.keys(products).map(dir => dir + '/index.html')
+const games = ['odd-shop', 'ipo-ant-tycoon', 'moving-block-puzzle', 'stardust-bakery'].map(dir => dir + '/index.html')
+const collections = ['index.html', 'reel/index.html', hub]
+const policies = ['privacy.html', 'odd-shop/privacy.html']
+const inventory = [...collections, ...policies, ...games, ...demos]
+const isKit = file => file === hub || demos.includes(file)
+const language = file => file === 'reel/index.html' ? 'en' : 'ko'
+
+test('공개 문서 전체의 언어, 제목, 확대, 대표 주소, 공유 정보, 구조화 데이터와 사이트맵', () => {
+  assert.deepEqual(Object.keys(pages).sort(), inventory.toSorted())
+  assert.equal(new Set(Object.values(pages).map(p => p.title)).size, inventory.length)
   assert.deepEqual(urls.sort(), Object.keys(pages).map(file => base + pathOf(file)).sort())
   assert.ok(read('robots.txt').includes('Sitemap: ' + base + 'sitemap.xml'))
   for (const [file, page] of Object.entries(pages)) {
     const url = base + pathOf(file)
-    assert.equal(tags(page, 'html')[0].lang, 'ko')
+    assert.equal(tags(page, 'html')[0].lang, language(file))
+    assert.deepEqual(meta(page, 'og:locale'), [language(file) === 'en' ? 'en_US' : 'ko_KR'])
     assert.equal(tags(page, 'h1').length, 1, file)
     assert.equal(tags(page, 'title').length, 1)
     assert.equal(meta(page, 'viewport').length, 1)
@@ -46,8 +64,13 @@ test('공개된 네 문서의 언어, 제목, 확대, 대표 주소, 공유 정�
     assert.equal(data.url, url)
     assert.equal(data.name, page.title)
     assert.equal(data.description, meta(page, 'description')[0])
-    assert.equal(data['@type'], file === 'index.html' ? 'CollectionPage' : file.endsWith('privacy.html') ? 'WebPage' : 'VideoGame')
-    if (file.endsWith('index.html')) assert.ok(meta(page, 'og:image:alt')[0])
+    assert.deepEqual(data.inLanguage, file === 'ipo-ant-tycoon/index.html' ? ['ko', 'en'] : language(file))
+    assert.equal(data['@type'], collections.includes(file) ? 'CollectionPage' : policies.includes(file) ? 'WebPage' :
+      games.includes(file) ? 'VideoGame' : 'WebApplication', file)
+    if (file.endsWith('index.html')) {
+      assert.equal(meta(page, 'og:image').length, 1, file)
+      assert.ok(meta(page, 'og:image:alt')[0], file)
+    }
   }
 })
 
@@ -58,18 +81,68 @@ function checkLink(href, source) {
   assert.ok(!u.username && !u.password && !u.search)
   const file = decodeURIComponent(u.pathname.slice(1)) + (u.pathname.endsWith('/') ? 'index.html' : '')
   assert.ok(existsSync(file), source + ' -> ' + file)
-  const entries = readdirSync(file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '.')
-  assert.ok(entries.includes(file.split('/').at(-1)), file)
+  let dir = '.'
+  for (const segment of file.split('/')) {
+    assert.ok(readdirSync(dir).includes(segment), file)
+    dir = join(dir, segment)
+  }
   if (u.hash) assert.ok(pages[file].tags.some(([, p]) => p.id === u.hash.slice(1)), href)
 }
+
+function storeLinks(file) {
+  const ids = file === hub ? Object.values(products).flat() : products[posix.dirname(file)] ?? []
+  return ids.map(id => 'https://ctee.kr/item/store/' + id)
+}
+
+function checkHref(file, tag, attrs) {
+  if (isKit(file) && tag === 'link' && attrs.rel === 'icon' && attrs.href === 'data:,') return
+  if (tag === 'a' && storeLinks(file).includes(attrs.href)) {
+    assert.equal(attrs.rel, 'noopener noreferrer')
+    assert.ok(!('ping' in attrs || 'referrerpolicy' in attrs || 'attributionsrc' in attrs))
+    return
+  }
+  checkLink(attrs.href, file)
+}
+
+test('체험 링크는 오프라인 문서로 왕복하고 상품 주소는 각 키트에 맞는 것만 허용한다', () => {
+  assert.deepEqual(pages[hub].schema[0].hasPart.map(p => p.url).sort(), demos.map(f => base + pathOf(f)))
+  for (const file of [hub, ...demos]) {
+    const hrefs = tags(pages[file], 'a').map(a => a.href).filter(h => !h.startsWith('#'))
+    const internal = file === hub ? demos : [hub]
+    assert.deepEqual(hrefs.sort(), [...internal.map(f => '../' + f), ...storeLinks(file)].sort(), file)
+    assert.match(pages[file].css, /:focus-visible\s*\{outline:3px/)
+    assert.match(pages[file].css, /overflow-wrap:anywhere/)
+    assert.doesNotMatch(pages[file].css, /100vw|overflow-x:\s*hidden|url\s*\(|@import/i)
+    assert.doesNotMatch(read(file), /\b(?:fetch|sendBeacon|WebSocket|XMLHttpRequest|EventSource|localStorage|sessionStorage|indexedDB)\b/)
+  }
+})
+
+test('다른 상품, 전송 속성, 외부 리소스와 빈 아이콘을 가장한 링크를 거부한다', () => {
+  const file = 'bill-demo/index.html'
+  const href = storeLinks(file)[0]
+  const rel = 'noopener noreferrer'
+  for (const target of [href + '?x=1', href + '#x', storeLinks('tax-demo/index.html')[0], 'data:,', '//external.invalid/']) {
+    assert.throws(() => checkHref(file, 'a', { href: target, rel }))
+  }
+  assert.throws(() => checkHref(file, 'a', { href }))
+  assert.throws(() => checkHref(file, 'a', { href, rel, ping: href }))
+  assert.throws(() => checkHref(file, 'link', { href, rel: 'preload' }))
+  assert.throws(() => checkHref(file, 'link', { href: 'data:,x', rel: 'icon' }))
+})
 
 test('링크, 조각 주소, 설치 정보, 이미지 크기, 게임과 정책 진입 경로', () => {
   for (const [file, page] of Object.entries(pages)) {
     const ids = page.tags.map(([, p]) => p.id).filter(Boolean)
     assert.equal(new Set(ids).size, ids.length)
-    for (const [, p] of page.tags) {
-      if ('href' in p) checkLink(p.href, file)
+    for (const [tag, p] of page.tags) {
+      if ('href' in p) checkHref(file, tag, p)
       if ('src' in p) checkLink(p.src, file)
+      if ('poster' in p) checkLink(p.poster, file)
+      for (const key of ['ping', 'srcset', 'attributionsrc']) assert.ok(!(key in p), file)
+      assert.notEqual(p['http-equiv']?.toLowerCase(), 'refresh')
+      for (const id of [p.for, p['aria-describedby'], p['aria-labelledby']].filter(Boolean).join(' ').split(/\s+/).filter(Boolean)) {
+        assert.ok(ids.includes(id), file + ' #' + id)
+      }
       if (p.property === 'og:image') checkLink(p.content, file)
     }
     for (const img of tags(page, 'img')) assert.ok(+img.width && +img.height && 'alt' in img)
@@ -77,7 +150,11 @@ test('링크, 조각 주소, 설치 정보, 이미지 크기, 게임과 정책 �
   for (const href of ['odd-shop/', 'privacy.html', 'odd-shop/privacy.html']) {
     assert.ok(tags(pages['index.html'], 'a').some(a => a.href === href))
   }
-  for (const part of pages['index.html'].schema[0].hasPart) if (part.url) checkLink(part.url, 'index.html')
+  for (const file of ['index.html', hub]) {
+    for (const part of pages[file].schema[0].hasPart) if (part.url) checkLink(part.url, file)
+  }
+  const ant = JSON.parse(read('ipo-ant-tycoon/manifest.webmanifest'))
+  for (const href of [ant.id, ant.start_url, ant.scope, ...ant.icons.map(i => i.src)]) checkLink(href, 'ipo-ant-tycoon/manifest.webmanifest')
   for (const href of [manifest.start_url, manifest.scope, ...manifest.icons.map(i => i.src)]) {
     checkLink(href, 'odd-shop/manifest.webmanifest')
   }
@@ -169,12 +246,15 @@ test('게임은 자기 캐시만 교체하고 다른 문서와 외부 요청에 
   }
 })
 
-test('G4가 각 페이지의 실제 문구를 검사한다', () => {
-  const tmp = mkdtempSync('_tests/copy-')
-  try {
-    for (const [name, page] of Object.entries(pages)) {
+for (const [name, page] of Object.entries(pages)) {
+  test(name + ' 실제 문구의 G4 검사', () => {
+    const tmp = mkdtempSync('_tests/copy-')
+    try {
       const file = join(tmp, 'copy.txt')
       const text = [page.title, ...meta(page, 'description'), ...meta(page, 'og:image:alt'), ...page.text]
+      for (const [, attrs] of page.tags) {
+        for (const key of ['aria-label', 'alt', 'placeholder', 'title']) if (attrs[key]) text.push(attrs[key])
+      }
       if (name === 'odd-shop/index.html') text.push(manifest.description)
       writeFileSync(file, text.join('\n'))
       const result = python(['-m', 'gwg', 'check', file, '--mode', 'public', '--platform', 'generic', '--no-record'])
@@ -184,13 +264,12 @@ test('G4가 각 페이지의 실제 문구를 검사한다', () => {
       if (issues.length) console.log(name, issues)
       assert.equal(report.hard_count, 0, name)
       assert.equal(result.status, 0, name + ': ' + report.status)
+    } finally {
+      rmSync(join(tmp, 'copy.txt'), { force: true })
+      rmdirSync(tmp)
     }
-  } finally {
-    rmSync(join(tmp, 'copy.txt'), { force: true })
-    // 새로 만든 빈 폴더만 정리한다.
-    rmdirSync(tmp)
-  }
-})
+  })
+}
 
 test('기존 공개 문서와 정적 리소스의 경로 및 대소문자가 정확하다', () => {
   const expected = ['/', '/index.html', '/privacy.html', '/site.css', '/robots.txt', '/sitemap.xml',
@@ -206,65 +285,177 @@ test('기존 공개 문서와 정적 리소스의 경로 및 대소문자가 정
   assert.deepEqual(read('robots.txt').trim().split(/\r?\n/).filter(Boolean), ['User-agent: *', 'Allow: /', 'Sitemap: ' + base + 'sitemap.xml'])
 })
 
+const sdk = 'https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js'
+const formerSdk = 'onestore-h5-sdk-1.2.0.min.js'
+const gameScripts = {
+  'ipo-ant-tycoon/index.html': ['./onestore.js', './game.js'],
+  'stardust-bakery/index.html': ['./onestore.js', './game.js'],
+  'moving-block-puzzle/index.html': ['./assets/onestore.js', './assets/index-BrKNLq6Y.js'],
+}
+const loaders = Object.entries(gameScripts).map(([file, [src]]) => posix.join(posix.dirname(file), src))
+const sri = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
+
+function checkScript(file, source) {
+  if (loaders.includes(file)) {
+    const statement = "const { createSDK } = await import('" + sdk + "')"
+    const probe = "fetch('" + sdk + "',"
+    assert.ok(source.includes(statement), file)
+    assert.ok(source.includes(probe), file)
+    assert.match(source, /method: 'HEAD', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'/)
+    assert.match(source, /try\s*\{[\s\S]*?const \{ createSDK \} = await import\([^)]+\)\s+const sdk = createSDK\(\)[\s\S]*\}\s*catch\s*\{/)
+    assert.doesNotMatch(source, /ONEstoreH5/)
+    source = source.replace(statement, '').replace(probe, '')
+    assert.doesNotMatch(source, /\b(?:import|fetch)\s*\(|https?:|['"\x60]\/\//i)
+  }
+  assert.equal(/https?:\/\/(?!www\.w3\.org\/|react\.dev\/errors\/|cacx097\.github\.io\/odd-shop\/)/.test(source), false, file)
+}
+
+test('원스토어 세 게임만 공식 SDK 모듈을 한 번씩 불러오고 로컬 사본은 두지 않는다', () => {
+  assert.equal(existsSync(formerSdk), false)
+  for (const [file, scripts] of Object.entries(gameScripts)) {
+    const modules = tags(pages[file], 'script').filter(s => s.src)
+    assert.deepEqual(modules.map(s => s.src), scripts)
+    assert.ok(modules.every(s => s.type === 'module'))
+    const loader = posix.join(posix.dirname(file), scripts[0])
+    checkScript(loader, read(loader))
+  }
+})
+
+test('SDK 주소 변형, 허용하지 않은 게임과 체험판의 SDK 사용을 거부한다', () => {
+  const source = read(loaders[0])
+  for (const url of [sdk + '?v=1', sdk + '.bak', sdk.replace('v1.2.0', 'latest'), sdk.replace('https:', '')]) {
+    assert.throws(() => checkScript(loaders[0], source.replace(sdk, url)))
+  }
+  assert.throws(() => checkScript(loaders[0], source + "\nimport('" + sdk + "')"))
+  for (const file of [hub, ...demos, ...policies, 'odd-shop/index.html']) {
+    assert.throws(() => checkScript(file, source))
+    assert.doesNotMatch(read(file), /h5sdk\.onestore\.net|ONEstoreH5|onestore-h5-sdk/i)
+  }
+})
+
 for (const [file, page] of Object.entries(pages)) {
-  test(file + ' 정책을 리소스보다 먼저 적용하고 허용한 인라인 코드의 내용까지 대조한다', () => {
+  test(file + ' 정책을 리소스보다 먼저 적용하고 허용한 인라인 코드와 게임 자산을 대조한다', () => {
     const policy = tags(page, 'meta').filter(t => t['http-equiv'] === 'Content-Security-Policy')
     assert.equal(policy.length, 1)
     const csp = policy[0].content
     assert.deepEqual(meta(page, 'referrer'), ['no-referrer'])
     const source = read(file).replaceAll('\r\n', '\n')
-    assert.ok(source.indexOf('Content-Security-Policy') < source.search(/<(link|script|style)\b/))
-    for (const key of ['default-src', 'base-uri', 'object-src', 'form-action']) assert.ok(csp.includes(key + " 'none'"))
-    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|\*|http:|frame-ancestors/)
+    const firstResource = source.search(/<(link|script|style|img|video)\b/i)
+    assert.ok(source.indexOf('Content-Security-Policy') < firstResource)
+    assert.ok(source.indexOf('no-referrer') < firstResource)
+    const usesSdk = Object.hasOwn(gameScripts, file)
+    assert.doesNotMatch(csp, /unsafe-|[*]|frame-ancestors|report-|nonce-/i)
+    assert.deepEqual(csp.match(/https?:[^\s;]*/gi) ?? [], usesSdk ? [sdk, sdk] : [])
     const directives = Object.fromEntries(csp.split('; ').map(s => [s.split(' ')[0], s.split(' ').slice(1)]))
+    assert.equal(Object.keys(directives).length, csp.split(';').length)
+    for (const key of ['default-src', 'base-uri', 'object-src', 'form-action']) assert.deepEqual(directives[key], ["'none'"])
+    for (const [key, values] of Object.entries(directives)) {
+      for (const value of values) {
+        if (usesSdk && ['script-src', 'connect-src'].includes(key) && value === sdk) continue
+        if (key === 'img-src' && isKit(file)) assert.equal(value, 'data:')
+        else assert.match(value, /^'(none|self|sha256-[A-Za-z0-9+/]{43}=)'$/)
+      }
+    }
+    const external = tags(page, 'script').filter(s => s.src)
     const expected = []
     for (const [, tag, body] of source.matchAll(/<(script|style)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
       if (!body.trim()) continue
-      const token = "'sha256-" + createHash('sha256').update(body).digest('base64') + "'"
+      const token = "'" + sri(body) + "'"
       assert.ok(directives[tag + '-src'].includes(token), tag)
       expected.push(token)
     }
-    assert.equal(expected.length, (csp.match(/sha256-/g) ?? []).length)
     assert.doesNotMatch(source, /\s(?:on\w+|style)\s*=|javascript:/i)
     if (file === 'odd-shop/index.html') {
+      assert.deepEqual(external.map(s => s.src), ['./assets/index-BgWTF39X.js'])
+      const hash = sri(readFileSync(posix.join('odd-shop', external[0].src)))
+      assert.equal(external[0].integrity, hash)
+      assert.ok(directives['script-src'].includes("'" + hash + "'"))
+      expected.push("'" + hash + "'")
       assert.ok(directives['script-src'].includes("'self'"))
       for (const key of ['worker-src', 'connect-src', 'manifest-src']) assert.deepEqual(directives[key], ["'self'"])
       const style = tags(page, 'link').find(l => l.rel === 'stylesheet').href
-      const imports = Array.from(read('odd-shop/' + style).matchAll(/@import\s+"([^"]+)"/g), m => m[1])
-      assert.deepEqual(imports, directives['style-src'].filter(s => s.startsWith('https:')))
-      assert.equal(new URL(imports[0]).hostname, 'cdn.jsdelivr.net')
+      assert.doesNotMatch(read('odd-shop/' + style), /@import|url\s*\(/i)
+      assert.deepEqual(directives['font-src'], ["'none'"])
     } else {
-      assert.doesNotMatch(csp, /https:/)
-      assert.equal(tags(page, 'script').filter(s => s.src).length, 0)
+      assert.deepEqual(external.map(s => s.src), gameScripts[file] ?? [])
+      assert.deepEqual(directives['connect-src'] ?? directives['default-src'], usesSdk ? [sdk] : ["'none'"])
+      if (usesSdk) {
+        assert.ok(directives['script-src'].includes(sdk))
+        assert.deepEqual(directives['worker-src'], ["'self'"])
+      }
+      for (const script of external) {
+        const hash = sri(readFileSync(posix.join(posix.dirname(file), script.src)))
+        assert.equal(script.integrity, hash)
+        assert.ok(directives['script-src'].includes("'" + hash + "'"))
+        expected.push("'" + hash + "'")
+      }
+      for (const token of directives['script-src']) assert.ok(expected.includes(token) || (usesSdk && token === sdk))
     }
+    if (isKit(file)) {
+      assert.deepEqual(directives['connect-src'], ["'none'"])
+      assert.deepEqual(directives['img-src'], ['data:'])
+      assert.ok(!csp.includes("'self'"))
+      assert.deepEqual(tags(page, 'link').map(l => l.rel).sort(), ['canonical', 'icon'])
+      assert.equal(tags(page, 'script').filter(s => s.type !== 'application/ld+json').length, file === hub ? 0 : 1)
+    }
+    assert.equal(expected.length, (csp.match(/sha256-/g) ?? []).length)
   })
 }
 
 test('본문 건너뛰기와 정책 문서의 키보드 초점 및 언어 정보', () => {
-  for (const file of ['index.html', 'privacy.html', 'odd-shop/privacy.html']) {
+  for (const file of inventory) {
     const page = pages[file]
     const [skip] = tags(page, 'a')
     const [main] = tags(page, 'main')
     assert.equal(skip.class, 'skip')
     assert.equal(skip.href, '#' + main.id)
     assert.equal(main.tabindex, '-1')
-    assert.equal(page.schema[0].inLanguage, 'ko')
-    assert.deepEqual(meta(page, 'og:locale'), ['ko_KR'])
+    assert.ok([page.schema[0].inLanguage].flat().includes(language(file)))
+    assert.deepEqual(meta(page, 'og:locale'), [language(file) === 'ko' ? 'ko_KR' : 'en_US'])
   }
   assert.match(css, /forced-colors: active/)
+})
+
+function checkStylesheet(file, source) {
+  // 배경이 필요한 두 게임만 같은 폴더에 있는 지정된 그림을 사용한다.
+  const sheets = {
+    'ipo-ant-tycoon/index.html': ['ant-bg', 'ant-crew', 'ant-fx', 'ant-ui'],
+    'stardust-bakery/index.html': ['bread', 'guests', 'icons', 'naru', 'oven', 'sky'],
+  }
+  assert.doesNotMatch(source, /@import|https?:|image-set\s*\(/i)
+  const paths = new Set()
+  const rest = source.replace(/url\((art-[a-z-]+\.webp)\)/g, (_, path) => {
+    paths.add(path)
+    return ''
+  })
+  assert.doesNotMatch(rest, /url\s*\(/i, file)
+  assert.deepEqual([...paths].sort(), (sheets[file] ?? []).map(name => 'art-' + name + '.webp'))
+  for (const path of paths) checkLink(path, file)
+}
+
+test('게임 배경 그림에 외부 요청이나 경로 이탈을 추가할 수 없다', () => {
+  const path = 'ipo-ant-tycoon/index.html'
+  checkStylesheet(path, pages[path].css)
+  for (const bad of ['url(//example.invalid/x)', 'url(../art-ant-bg.webp)', 'url(art-other.webp)', '@import "extra.css"']) {
+    assert.throws(() => checkStylesheet(path, pages[path].css + bad))
+  }
 })
 
 test('정적 자산과 설명에서 외부 전송 및 내부 주소나 연락처의 인코딩 흔적을 검사한다', () => {
   const contact = /mailto:|(?:tel|sms):(?=[+\d(%\s])|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i
   for (const uri of ['tel:+', 'tel:0', 'sms:%2B', 'mailto:']) assert.ok(contact.test(uri))
   assert.equal(contact.test('search:!0,tel:!0'), false)
+  for (const [file, page] of Object.entries(pages)) checkStylesheet(file, page.css)
   for (const file of readdirSync('.', { recursive: true })) {
-    if (/^[._]|^docs[\\/]/.test(file) || !/\.(html|css|js|webmanifest|xml|txt)$/.test(file)) continue
+    if (/^[._]|^docs[\\/]/.test(file) || !/\.(html|css|js|webmanifest|xml|txt|svg|json)$/.test(file)) continue
     const source = read(file).replace(/%40|&#(?:64|x40);|\\u0040/gi, '@')
     assert.equal(contact.test(source), false, file)
     assert.equal(/(?:127\.0\.0\.1|localhost|0\.0\.0\.0):\d+|\.t3[\\/]|sourceMappingURL=|\/private\//i.test(source), false, file)
-    if (file.endsWith('.css')) assert.equal(/url\(/i.test(source), false, file)
-    if (file.endsWith('.js')) assert.equal(/https?:\/\/(?!www\.w3\.org\/|react\.dev\/errors\/|cacx097\.github\.io\/odd-shop\/)/.test(source), false, file)
+    if (file.endsWith('.css')) {
+      assert.equal(/url\(/i.test(source), false, file)
+      checkStylesheet(file.replaceAll('\\', '/'), source)
+    }
+    if (file.endsWith('.js')) checkScript(file.replaceAll('\\', '/'), source)
   }
 })
 
@@ -295,15 +486,57 @@ function simulated(scope = base + 'odd-shop/') {
   return { keys, deleted, scope, activate, get, requests, caches }
 }
 
-test('동일 출처의 비슷한 이름, 다른 설치 경로, 섞인 기록과 현재 캐시를 지키고 직전 버전만 정리한다', async () => {
+test('개미 게임의 캐시는 무결성 검사 대상 파일을 모두 담고 다른 설치와 섞인 기록을 보존한다', async () => {
+  const events = {}, deleted = [], shell = []
+  const scope = base + 'ipo-ant-tycoon/'
+  const legacy = 'ant-post-793ce2933ba76cda'
+  const prefix = 'ant-post:' + scope + ':static:'
+  const previous = prefix + '1'
+  const self = { registration: { scope }, addEventListener(name, fn) { events[name] = fn } }
+  const entries = [{ url: scope + 'index.html' }, { url: base + 'other/index.html' }]
+  const scoped = [{ url: scope + 'index.html' }, { url: base + formerSdk }, { url: base + 'other.js' }]
+  const caches = {
+    keys: async () => [legacy, 'ant-post-other', previous, prefix + '2', prefix + '3', 'ant-post:' + base + ':static:1'],
+    delete: async key => deleted.push(key),
+    open: async key => ({
+      addAll: async paths => {
+        assert.equal(key, prefix + '2')
+        shell.push(...paths)
+      },
+      keys: async () => key === previous ? scoped : entries,
+      match: async url => url,
+    }),
+  }
+  runInNewContext(read('ipo-ant-tycoon/sw.js'), { self, caches, URL })
+  await lifetime(events.install)
+  for (const file of shell) {
+    assert.ok(new URL(file, scope).href.startsWith(scope), file)
+    checkLink(file, 'ipo-ant-tycoon/sw.js')
+  }
+  for (const src of gameScripts['ipo-ant-tycoon/index.html']) assert.ok(shell.includes(src))
+  await lifetime(events.activate)
+  assert.deepEqual(deleted, [])
+  entries.pop()
+  scoped.pop()
+  await lifetime(events.activate)
+  assert.deepEqual(deleted, [legacy, previous])
+  for (const url of [base, scope + 'other/', 'https://example.invalid/', sdk, base + formerSdk]) {
+    events.fetch({ request: { method: 'GET', mode: 'navigate', url }, respondWith: () => assert.fail(url) })
+  }
+  let response
+  events.fetch({ request: { method: 'GET', mode: 'navigate', url: scope }, respondWith: p => { response = p } })
+  assert.equal(await response, scope + 'index.html')
+})
+
+test('동일 출처의 비슷한 이름, 다른 설치 경로, 섞인 기록과 현재 캐시를 지키고 이전 버전만 정리한다', async () => {
   const { scope, keys, activate, deleted } = simulated()
   const prefix = 'odd-shop:' + scope + ':static:'
   for (const name of ['odd-shop-old', 'odd-shop-today', 'odd-shop-static-20', 'odd-shop:' + scope + 'sub/:static:2',
-    prefix + '2', prefix + '3', prefix + '2:other']) keys.set(name, [scope + 'index.html'])
+    prefix + '2', prefix + '3', prefix + '4', prefix + '2:other']) keys.set(name, [scope + 'index.html'])
   keys.set('odd-shop-static-2', [scope + 'index.html', base + 'other/'])
   keys.set('odd-shop-mx7n25e1', [base + 'other/index.html'])
   await activate()
-  assert.deepEqual(deleted, [prefix + '2'])
+  assert.deepEqual(deleted, [prefix + '2', prefix + '3'])
 })
 
 test('게임 셸 목록 밖의 주소가 하나라도 섞인 이전 캐시를 보존한다', async () => {
@@ -321,11 +554,11 @@ test('게임 셸 목록 밖의 주소가 하나라도 섞인 이전 캐시를 �
 test('현재 워커보다 낮은 숫자 버전의 캐시만 정리한다', async () => {
   const { scope, keys, activate, deleted } = simulated()
   const prefix = 'odd-shop:' + scope + ':static:'
-  for (const version of ['1', '2', '3', '4', '10', '2x', '']) {
+  for (const version of ['1', '2', '3', '4', '5', '10', '2x', '']) {
     keys.set(prefix + version, [scope + 'index.html'])
   }
   await activate()
-  assert.deepEqual(deleted, [prefix + '1', prefix + '2'])
+  assert.deepEqual(deleted, [prefix + '1', prefix + '2', prefix + '3'])
 })
 
 test('별도 설치에서는 이전 공개판 캐시 이름도 지우지 않는다', async () => {
