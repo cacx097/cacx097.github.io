@@ -22,6 +22,14 @@ const css = read('site.css')
 const manifest = JSON.parse(read('odd-shop/manifest.webmanifest'))
 
 const hub = 'solo-pack/index.html'
+const enHub = 'en-pack/index.html'
+const enProducts = {
+  'en-pack/change-order-demo.html': 'client-scope-change-order-desk',
+  'en-pack/invoice-demo.html': 'invoice-to-paid-desk',
+  'en-pack/tax-profit-demo.html': 'freelance-tax-profit-desk',
+}
+const enDemos = Object.keys(enProducts)
+const enKits = [enHub, ...enDemos]
 const products = {
   'bill-demo': [136120, 136128],
   'bookkeep-demo': [136233],
@@ -32,11 +40,11 @@ const products = {
 }
 const demos = Object.keys(products).map(dir => dir + '/index.html')
 const games = ['odd-shop', 'ipo-ant-tycoon', 'moving-block-puzzle', 'stardust-bakery'].map(dir => dir + '/index.html')
-const collections = ['index.html', 'reel/index.html', hub]
+const collections = ['index.html', 'reel/index.html', hub, enHub]
 const policies = ['privacy.html', 'odd-shop/privacy.html']
-const inventory = [...collections, ...policies, ...games, ...demos]
-const isKit = file => file === hub || demos.includes(file)
-const language = file => file === 'reel/index.html' ? 'en' : 'ko'
+const inventory = [...collections, ...policies, ...games, ...demos, ...enDemos]
+const isKit = file => file === hub || demos.includes(file) || enKits.includes(file)
+const language = file => file === 'reel/index.html' || enKits.includes(file) ? 'en' : 'ko'
 
 test('공개 문서 전체의 언어, 제목, 확대, 대표 주소, 공유 정보, 구조화 데이터와 사이트맵', () => {
   assert.deepEqual(Object.keys(pages).sort(), inventory.toSorted())
@@ -90,6 +98,10 @@ function checkLink(href, source) {
 }
 
 function storeLinks(file) {
+  if (enKits.includes(file)) {
+    const slugs = file === enHub ? [...Object.values(enProducts), 'solo-business-os-bundle'] : [enProducts[file]]
+    return slugs.map(s => 'https://cacx.gumroad.com/l/' + s)
+  }
   const ids = file === hub ? Object.values(products).flat() : products[posix.dirname(file)] ?? []
   return ids.map(id => 'https://ctee.kr/item/store/' + id)
 }
@@ -114,6 +126,24 @@ test('체험 링크는 오프라인 문서로 왕복하고 상품 주소는 각 
     assert.match(pages[file].css, /overflow-wrap:anywhere/)
     assert.doesNotMatch(pages[file].css, /100vw|overflow-x:\s*hidden|url\s*\(|@import/i)
     assert.doesNotMatch(read(file), /\b(?:fetch|sendBeacon|WebSocket|XMLHttpRequest|EventSource|localStorage|sessionStorage|indexedDB)\b/)
+  }
+})
+
+test('영문 체험 3종과 실제 판매 중인 상품만 연결하고 입력을 보관하거나 보내지 않는다', () => {
+  assert.deepEqual(pages[enHub].schema[0].hasPart.map(p => p.url), enDemos.map(file => base + file))
+  for (const file of enKits) {
+    const links = tags(pages[file], 'a').map(a => a.href)
+    const internal = file === enHub ? enDemos : [enHub]
+    for (const target of [...internal.map(f => posix.basename(f)), ...storeLinks(file)]) {
+      assert.ok(links.includes(target), file + ' -> ' + target)
+    }
+    assert.deepEqual([...new Set(links.filter(h => h.startsWith('https:')))].sort(), storeLinks(file).sort())
+    assert.doesNotMatch(read(file), /[가-힣ㄱ-ㅎㅏ-ㅣ]|[—–•]|\*\*|\b(?:fetch|sendBeacon|WebSocket|XMLHttpRequest|EventSource|localStorage|sessionStorage|indexedDB|innerHTML|document\.cookie)\b/)
+    assert.match(pages[file].css, /:focus-visible\s*\{outline:3px/)
+    assert.doesNotMatch(pages[file].css, /overflow-x:\s*hidden|100vw/)
+    assert.ok(tags(pages[file], 'script').every(s => !s.src))
+    assert.throws(() => checkHref(file, 'a', { href: storeLinks(file)[0] + '?x=1', rel: 'noopener noreferrer' }))
+    assert.throws(() => checkHref(file, 'a', { href: storeLinks(file)[0], rel: 'noopener' }))
   }
 })
 
