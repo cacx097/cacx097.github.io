@@ -106,6 +106,27 @@ test('장부 체험 공유 이미지의 주소와 크기는 전용 PNG와 일치
   assert.match(meta(page, 'og:image:alt')[0], /3\.3%.*2\.2%.*1,000,000원/)
 })
 
+test('한국어 허브의 공유 정보와 PNG는 무료 체험 6종을 안내한다', () => {
+  const page = pages[hub]
+  const image = 'solo-pack/preview.png'
+  const png = readFileSync(image)
+  assert.match(page.title, /6종 무료 체험/)
+  assert.deepEqual(meta(page, 'og:site_name'), ['1인 사업자 실무 키트'])
+  assert.deepEqual(meta(page, 'og:image'), [base + image])
+  assert.deepEqual(meta(page, 'og:image:width'), ['1200'])
+  assert.deepEqual(meta(page, 'og:image:height'), ['630'])
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR')
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
+  const [alt] = meta(page, 'og:image:alt')
+  assert.match(alt, /6종 무료 체험.*견적서, 청구·미수금, 입금 대조, 세무자료, 급여, 장부/)
+  const orderedDemos = ['quote', 'bill', 'match', 'tax', 'payroll', 'bookkeep']
+  const demoHrefs = tags(page, 'a').map(({ href }) => href).filter(href => href.startsWith('../'))
+  assert.deepEqual(demoHrefs, orderedDemos.map(name => '../' + name + '-demo/index.html'))
+  assert.deepEqual(page.schema[0].hasPart.map(({ url }) => url), orderedDemos.map(name => base + name + '-demo/'))
+})
+
 for (const [name, label, alt] of [
   ['bill', '청구·미수금 키트', /1,408,000원.*1,280,000원.*128,000원/],
   ['match', '입금 대조 키트', /12명.*16줄.*미입금 2명.*80,000원.*중복 의심은 1건/],

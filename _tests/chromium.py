@@ -187,6 +187,61 @@ def check_card_wrapping(page, selector):
             assert box['height'] >= 44
 
 
+def hub_polish(page):
+    hub_url = ORIGIN + '/solo-pack/'
+    page.goto(hub_url)
+    inspect(page, '한국어 체험 허브 좁은 화면')
+    cards = page.locator('.kits > li')
+    rows = page.locator('.cmp tbody tr:not(.pack)')
+    expected = [
+        ('quote', '견적서 무료 체험', '12,900원', 136149, None),
+        ('bill', '청구 키트 무료 체험', '12,900원', 136120, 136128),
+        ('match', '입금 대조 무료 체험', '9,900원', 136141, 136143),
+        ('tax', '세무자료 무료 체험', '9,900원', 136133, 136136),
+        ('payroll', '급여 키트 무료 체험', '12,900원', 136211, None),
+        ('bookkeep', '장부 키트 무료 체험', '12,900원', 136233, None),
+    ]
+    assert cards.count() == rows.count() == len(expected)
+    assert page.locator('h1').inner_text() == '실무 키트 6종 무료 체험'
+    assert page.locator('h1').evaluate('(el) => getComputedStyle(el).textWrapStyle') == 'balance'
+    clipped = page.locator('.hero h1, .hero p, .kits li > *, .cmp tbody th, .cmp tbody td, .cmp a').evaluate_all("""items => {
+      const clipped = []
+      for (const item of items) {
+        const box = item.getBoundingClientRect()
+        const text = document.createRange()
+        text.selectNodeContents(item)
+        const outside = rect => rect.left < Math.max(0, box.left) - 1
+          || rect.right > Math.min(innerWidth, box.right) + 1
+          || rect.top < box.top - 1 || rect.bottom > box.bottom + 1
+        if ([...text.getClientRects()].some(outside)) clipped.push(item.innerText)
+      }
+      return clipped
+    }""")
+    assert not clipped, clipped
+    for index, (name, label, price, paid, free) in enumerate(expected):
+        card, row = cards.nth(index), rows.nth(index)
+        check_card_wrapping(page, f'.kits > li:nth-child({index + 1})')
+        link = card.get_by_role('link', name=label, exact=True)
+        assert row.locator('th').inner_text() == name.upper() + '-KIT'
+        assert row.locator('.n').inner_text() == price
+        products = [paid] if free is None else [free, paid]
+        assert row.locator('a').evaluate_all('links => links.map(a => a.href)') == [
+            f'https://ctee.kr/item/store/{product}' for product in products
+        ]
+        for store_link in row.locator('a').all():
+            assert store_link.bounding_box()['height'] >= 44
+        assert link.get_attribute('href') == f'../{name}-demo/index.html'
+        link.click()
+        page.wait_for_url(f'{ORIGIN}/{name}-demo/index.html')
+        page.go_back()
+        assert page.url == hub_url
+    assert page.locator('.cmp .pack .n').inner_text() == '29,900원'
+    assert '등록 준비 중' in page.locator('.cmp .pack').inner_text()
+    assert '71,400원' in page.locator('section[aria-labelledby="h-cmp"]').inner_text()
+    assert not errors, errors
+    print(f'{page.viewport_size["width"]}px 한국어 허브: 6개 체험 링크 왕복, 가격 6개와 크티 링크 9개, 버튼 높이와 글자 잘림 검사 통과')
+
+
 def exercise(page, name):
     el = page.locator
     if name == 'quote':
@@ -592,6 +647,7 @@ if __name__ == '__main__':
                                      is_mobile=True, has_touch=True) as context:
                 context.route('**/*', local)
                 page = watch(context, ORIGIN)
+                hub_polish(page)
                 bookkeep_from_blog(page)
                 payroll_polish(page)
                 tax_polish(page)
