@@ -106,6 +106,27 @@ test('장부 체험 공유 이미지의 주소와 크기는 전용 PNG와 일치
   assert.match(meta(page, 'og:image:alt')[0], /3\.3%.*2\.2%.*1,000,000원/)
 })
 
+for (const [name, label, alt] of [
+  ['payroll', '급여 키트', /10,700원.*14시간.*149,800원.*15시간.*192,600원/],
+  ['tax', '세무자료 키트', /110만 원 일곱 칸.*가상 거래 27건/],
+]) {
+  test(`${label}의 전용 공유 PNG와 메타데이터가 일치한다`, () => {
+    const dir = `${name}-demo`
+    const page = pages[`${dir}/index.html`]
+    const path = `${dir}/og-${dir}.png`
+    assert.deepEqual(meta(page, 'og:site_name'), [label])
+    assert.deepEqual(meta(page, 'og:image'), [base + path])
+    const png = readFileSync(path)
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+    assert.equal(png.toString('ascii', 12, 16), 'IHDR')
+    assert.equal(png.readUInt32BE(16), 1200)
+    assert.equal(png.readUInt32BE(20), 630)
+    assert.deepEqual(meta(page, 'og:image:width'), ['1200'])
+    assert.deepEqual(meta(page, 'og:image:height'), ['630'])
+    assert.match(meta(page, 'og:image:alt')[0], alt)
+  })
+}
+
 test('장부 계산기는 블로그 세율을 선택하고 다음 입력에서 두 금액을 즉시 갱신한다', () => {
   const source = read('bookkeep-demo/index.html')
   const script = source.split('<script>')[1].split('</script>')[0]

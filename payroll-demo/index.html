@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jHhrSRJMDSSszo99e6UU2SlaAeKs/a6NxcaLHgR+0ro=' 'sha256-AIbkEE8KbVAOpshBTkHLhXEk7aeqYWmHvLKdLLULbOM='; style-src 'sha256-kMsVM6dx7lhyaHYDqqcDmvQAJUUwtUjEx7Ruj1RhiCs='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jHhrSRJMDSSszo99e6UU2SlaAeKs/a6NxcaLHgR+0ro=' 'sha256-YxFZty3lhRA7zo5M+3xmM3No8yUTMhrmUcLjSbCrLiI='; style-src 'sha256-9SZA84Ab1Xd7/h7xh26M8987IhM/Wl417BKzvDABik8='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="시급과 근무 시간을 넣으면 2027년 1월 급여의 주휴수당과 4대보험을 계산하고 임금명세서를 미리 보는 체험 페이지입니다.">
 <link rel="icon" href="data:,">
@@ -13,8 +13,11 @@
 <meta property="og:title" content="주휴수당 계산과 임금명세서 미리보기 체험">
 <meta property="og:description" content="시급과 근무 시간을 넣으면 2027년 1월 급여의 주휴수당과 4대보험을 계산하고 임금명세서를 미리 보는 체험 페이지입니다.">
 <meta property="og:url" content="https://cacx097.github.io/payroll-demo/">
-<meta property="og:image" content="https://cacx097.github.io/solo-pack/preview.png">
-<meta property="og:image:alt" content="견적과 청구부터 장부까지 여섯 가지 업무를 고르는 체험 화면">
+<meta property="og:site_name" content="급여 키트">
+<meta property="og:image" content="https://cacx097.github.io/payroll-demo/og-payroll-demo.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027년 최저시급 10,700원 주휴수당 계산기입니다. 세금 공제 전 주급은 주 14시간에 149,800원, 주 15시간에 192,600원입니다.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -102,12 +105,19 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
 .slip .n{text-align:right;white-space:nowrap}.slip .sum :is(th,td){font-weight:700;background:#f2f7f8}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .take{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding:10px 14px;background:var(--green);color:#fff;font-weight:700}.take b{font-size:24px}
+.week-example{grid-template-columns:repeat(2,minmax(0,1fr))}
+.week-example div:last-child{background:#dff0f1;border-top-color:var(--teal)}
+.kit-link{display:inline-block;min-height:44px;padding:8px 0;color:var(--teal-dark);font-weight:700}
 .buy{position:sticky;top:16px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.buy{position:static}}
 @media(max-width:560px){
   .form{grid-template-columns:1fr 1fr}.picks{grid-template-columns:minmax(0,1fr)}
   .nums{grid-template-columns:1fr 1fr}.nums .main{grid-column:1/-1}.pair{grid-template-columns:minmax(0,1fr)}
   .calbox,.slip{padding:14px 10px}.day{flex-basis:28%}.big{flex-basis:100%}.calc th{width:30%}
+  .week-example div{padding:8px 10px}.week-example dd{font-size:20px}
+  .buy h2,.buy .btn{text-wrap:balance}.buy .btn{min-width:0}
+  .vs{table-layout:fixed;font-size:14px}.vs th,.vs td{padding:8px 4px}
+  .vs thead th:first-child{width:25%}.vs thead th:nth-child(2){width:36%}.vs thead th:last-child{width:39%}
 }
 .skip{position:fixed;top:8px;left:8px;z-index:9999;padding:10px 16px;background:white;color:#0a5058}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
@@ -132,7 +142,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
           <button type="button" class="plain" data-pick="short">주 14시간, 주휴 0원</button>
         </div>
         <div class="form">
-          <label>시급(원)<input id="wage" inputmode="numeric" autocomplete="off" maxlength="7" aria-describedby="low err"></label>
+          <label>시급(원)<input id="wage" inputmode="numeric" autocomplete="off" aria-describedby="low err"></label>
           <label>출근<select id="start"></select></label>
           <label>퇴근<select id="end"></select></label>
           <label>휴게<select id="brk"><option value="0">0분</option><option value="30">30분</option><option value="60">1시간</option><option value="90">1시간 30분</option><option value="120">2시간</option></select></label>
@@ -142,6 +152,13 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
         <p class="err" id="low" role="status"></p>
         <p class="err" id="err" role="alert"></p>
         <dl class="nums" id="nums" aria-live="polite"></dl>
+      </section>
+
+      <section class="box" aria-labelledby="h-week">
+        <h2 id="h-week">최저시급으로 본 주 14시간과 15시간</h2>
+        <p class="tip">시급 10,700원, 약속한 날을 모두 일한 한 주의 세금 공제 전 급여입니다. 비교 기준은 주 5일 근무 사업장입니다.</p>
+        <dl class="nums week-example" id="weekExample"></dl>
+        <a class="kit-link" href="#kit">정식 키트 12,900원 보기</a>
       </section>
 
       <section class="box calbox" id="calBox" aria-labelledby="h-cal">
@@ -154,7 +171,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
       <section class="box slip" id="slip" aria-labelledby="h-slip"><h2 id="h-slip">임금명세서 미리보기</h2></section>
     </div>
 
-    <section class="box buy" aria-labelledby="h-buy">
+    <section class="box buy" id="kit" aria-labelledby="h-buy">
       <h2 id="h-buy">직원마다, 달마다 쓰신다면</h2>
       <table class="vs">
         <thead><tr><th scope="col">구분</th><th scope="col">이 체험</th><th scope="col">정식판</th></tr></thead>
@@ -185,7 +202,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
   'use strict';
   const $ = id => document.getElementById(id);
   const comma = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','), won = n => comma(n) + '원';
-  const DOW = ['월', '화', '수', '목', '금', '토', '일'], MIN_WAGE = 10700, FIRST = Date.UTC(2026, 11, 28);
+  const DOW = ['월', '화', '수', '목', '금', '토', '일'], MIN_WAGE = 10700, MAX_WAGE = 40000, FIRST = Date.UTC(2026, 11, 28);
   const floor10 = n => Math.floor(n / 10) * 10, ceilWon = n => Math.ceil(n - 1e-7);
   const hours = m => String(Math.round(m / 60 * 100) / 100);
   const hm = m => { const h = Math.floor(m / 60), r = m % 60; return r ? (h ? h + '시간 ' : '') + r + '분' : h + '시간'; };
@@ -209,16 +226,19 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
     return { min: all - brk, night: Math.min(night, all - brk) };
   }
 
+  const weeklyRest = minutes => minutes < 900 ? 0 : Math.min(2400, minutes) / 5;
+  const payForMinutes = (minutes, wage) => ceilWon(minutes * wage / 60);
+
   // 시급제 직원의 2027년 1월 급여. 규칙은 PAYROLL-KIT v1.3.3 기준이며 이 체험에 필요한 만큼만 옮김
   function calc(o) {
     if (!(o.wage > 0)) throw new RangeError('시급을 숫자로 적어 주세요');
-    if (o.wage > 40000) throw new RangeError('이 체험은 시급 40,000원까지 계산합니다');
+    if (o.wage > MAX_WAGE) throw new RangeError(`이 체험은 시급 ${won(MAX_WAGE)}까지 계산합니다`);
     if (!o.days.length) throw new RangeError('일하는 요일을 하나 이상 골라 주세요');
     const plan = shift(o.start, o.end, o.brk), early = shift(o.start - 60, o.end, o.brk);
     if (plan.min > 720) throw new RangeError('이 체험은 하루 12시간까지 계산합니다');
     const weekly = plan.min * o.days.length, enough = weekly >= 900;
     const limit = weekly < 2400 ? Math.min(480, plan.min) : 480; // 주 40시간보다 짧은 계약은 약속한 시간을 넘으면 연장
-    const restMin = enough ? Math.min(480, Math.min(2400, weekly) / 5) : 0;
+    const restMin = weeklyRest(weekly);
     const sum = { reg: 0, ot: 0, night: 0, paid: 0, rest: 0, min: 0 }, weeks = [];
     let worked = 0;
     for (let w = 0; w < 5; w++) {
@@ -277,7 +297,12 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
   $('start').innerHTML = half(360, 35); $('end').innerHTML = half(0, 48);
   $('days').insertAdjacentHTML('beforeend', DOW.slice(0, 6).map((d, i) => `<label class="day"><input type="checkbox" value="${i}"><span>${d}</span></label>`).join(''));
   const dayBoxes = [...$('days').querySelectorAll('input')];
-  const read = () => ({ wage: /^[\d,]+$/.test($('wage').value.trim()) ? +$('wage').value.replace(/,/g, '') : 0, start: +$('start').value, end: +$('end').value, brk: +$('brk').value, days: dayBoxes.filter(b => b.checked).map(b => +b.value), big: $('big').checked, marks });
+  function readWage() {
+    const raw = $('wage').value.trim().replace(/\s*원$/, '');
+    if (!/^(?:\d+|\d{1,3}(?:\s*,\s*\d{3})+|\d{1,3}(?:\s+\d{3})+)$/.test(raw)) return 0;
+    return Number(raw.replace(/[,\s]/g, ''));
+  }
+  const read = () => ({ wage: readWage(), start: +$('start').value, end: +$('end').value, brk: +$('brk').value, days: dayBoxes.filter(b => b.checked).map(b => +b.value), big: $('big').checked, marks });
   function pick(key) {
     const p = PICKS[picked = key];
     $('wage').value = comma(p.wage); $('start').value = p.start; $('end').value = p.end; $('brk').value = p.brk; $('big').checked = p.big;
@@ -314,7 +339,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
     [...$('picks').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === picked));
     const o = read(); let r;
     try { r = calc(o); $('err').textContent = ''; } catch (e) { if (!(e instanceof RangeError)) throw e; $('err').textContent = e.message + '.'; }
-    $('wage').setAttribute('aria-invalid', !(o.wage > 0));
+    $('wage').setAttribute('aria-invalid', !(o.wage > 0 && o.wage <= MAX_WAGE));
     $('low').textContent = o.wage > 0 && o.wage < MIN_WAGE ? `2027년 최저임금 ${won(MIN_WAGE)}보다 ${won(MIN_WAGE - o.wage)} 낮습니다.` : '';
     $('nums').hidden = $('calBox').hidden = $('slip').hidden = !r;
     if (!r) return;
@@ -324,7 +349,10 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
   }
   $('picks').addEventListener('click', e => { if (e.target.dataset.pick) pick(e.target.dataset.pick); });
   ['wage', 'start', 'end', 'brk', 'days', 'big'].forEach(id => $(id).addEventListener('input', () => { picked = ''; render(); }));
-  $('wage').addEventListener('blur', () => { const n = read().wage; if (n) $('wage').value = comma(n); });
+  $('wage').addEventListener('blur', () => {
+    const wage = readWage();
+    if (wage > 0 && wage <= MAX_WAGE) $('wage').value = comma(wage);
+  });
   $('cal').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset.date, next = { undefined: 'absent', absent: 'early' }[marks[d]];
@@ -332,6 +360,11 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
     picked = ''; render();
     $('cal').querySelector(`[data-date="${d}"]`).focus({ preventScroll: true });
   });
+  $('weekExample').innerHTML = [14, 15].map(hours => {
+    const minutes = hours * 60, rest = weeklyRest(minutes);
+    const amount = payForMinutes(minutes, MIN_WAGE) + payForMinutes(rest, MIN_WAGE);
+    return `<div><dt>주 ${hours}시간</dt><dd>${won(amount)}</dd><small>주휴수당 ${won(payForMinutes(rest, MIN_WAGE))}${rest ? ` (${hm(rest)})` : ''}</small></div>`;
+  }).join('');
   pick('eve');
 })();
 </script>

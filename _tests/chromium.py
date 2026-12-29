@@ -229,6 +229,105 @@ def bookkeep_from_blog(page):
         assert el('#held').inner_text() == '33,000원', query
 
 
+def kit_card(page, name, prices, terms):
+    el = page.locator
+    el('.kit-link').click()
+    assert page.url.endswith('#kit'), name
+    card = el('#kit').bounding_box()
+    width = page.viewport_size['width']
+    assert page.evaluate('innerWidth') == width and 0 <= card['x'] < card['x'] + card['width'] <= width, name
+    links = el('#kit .btn')
+    assert links.count() == len(prices), name
+    for link, (text, item) in zip(links.all(), prices):
+        assert link.inner_text() == text, name
+        assert link.get_attribute('href') == f'https://ctee.kr/item/store/{item}', name
+        rect = link.bounding_box()
+        assert rect['height'] >= 44 and card['x'] <= rect['x'] < rect['x'] + rect['width'] <= card['x'] + card['width'], name
+    assert el('#kit .vs').evaluate("""(table, terms) => terms.every(term => {
+      const cell = [...table.querySelectorAll('td')].find(td => td.textContent.includes(term));
+      if (!cell) return false;
+      const range = document.createRange(), from = cell.textContent.indexOf(term);
+      range.setStart(cell.firstChild, from);
+      range.setEnd(cell.firstChild, from + term.length);
+      return range.getClientRects().length === 1;
+    })""", terms), name
+    inspect(page, name + ' 정식 키트')
+
+
+def payroll_polish(page):
+    el = page.locator
+    page.goto(ORIGIN + '/payroll-demo/')
+    assert el('#weekExample dt').all_text_contents() == ['주 14시간', '주 15시간']
+    assert el('#weekExample dd').all_text_contents() == ['149,800원', '192,600원']
+    assert el('#weekExample small').all_text_contents() == ['주휴수당 0원', '주휴수당 32,100원 (3시간)']
+    el('[data-pick=short]').click()
+    wage = el('#wage')
+    assert wage.input_value() == '10,700'
+    assert el('#nums .main dd').inner_text() == '0원'
+    for value in ('10700원', ' 10,700 원 ', '10,\u00a0700 원', '10 700원'):
+        wage.select_text()
+        page.keyboard.insert_text(value)
+        assert wage.get_attribute('aria-invalid') == 'false' and not el('#err').inner_text(), value
+        assert el('#nums .main dd').inner_text() == '0원', value
+        wage.press('Tab')
+        assert wage.input_value() == '10,700', value
+    wage.fill(' 40,000 원 ')
+    assert wage.get_attribute('aria-invalid') == 'false' and el('#nums').is_visible()
+    for value in ('-10,700원', '만 원', '0원', '10,,700원', '10,70원', '10원700', '10,700시간', '10.7원'):
+        wage.fill(value)
+        assert wage.get_attribute('aria-invalid') == 'true' and not el('#nums').is_visible(), value
+        assert el('#err').inner_text() == '시급을 숫자로 적어 주세요.', value
+    wage.fill(' 40,001 원 ')
+    assert wage.get_attribute('aria-invalid') == 'true' and not el('#nums').is_visible()
+    assert el('#err').inner_text() == '이 체험은 시급 40,000원까지 계산합니다.'
+    inspect(page, '급여 시급 초과')
+
+    el('[data-pick=short]').click()
+    el('#days input[value="3"]').uncheck()
+    el('#end').select_option('930')
+    el('#brk').select_option('30')
+    assert el('#cal td.rest').all_inner_texts() == ['3\n시간'] * 5
+    assert el('#nums .main dd').inner_text() == '160,500원'
+    assert el('#nums .main small').inner_text() == '5주, 주마다 3시간'
+    inspect(page, '급여 주 15시간')
+    kit_card(page, '급여', [('정식판 12,900원 자세히 보기', 136211)], ['휴일근무와', '사라집니다'])
+
+
+def tax_polish(page):
+    el = page.locator
+    page.goto(ORIGIN + '/tax-demo/')
+    assert el('#before tbody tr').count() == 27
+    el('#run').click()
+    assert el('#rows tbody tr').count() == 27
+    initial = el('#nums dd').all_inner_texts()
+
+    same = el('[data-answer=same]')
+    same.evaluate("button => { button.dataset.answer = 'invalid'; button.click(); button.dataset.answer = 'same'; }")
+    assert el('#choices').is_visible() and el('#nums dd').all_inner_texts() == initial
+
+    same.click()
+    same_totals = el('#nums dd').all_inner_texts()
+    assert same_totals[0] == '2,113,300원'
+    el('#rowBox summary').click()
+    office = page.get_by_role('checkbox', name=re.compile('알파문구 역삼점'))
+    office.evaluate("input => { const id = input.dataset.row; delete input.dataset.row; input.dispatchEvent(new Event('change', { bubbles: true })); input.dataset.row = id; }")
+    assert el('#nums dd').all_inner_texts() == same_totals
+    office.uncheck()
+    assert el('#nums dd').first.inner_text() == '2,091,300원'
+    assert office.evaluate('input => input === document.activeElement')
+    office.check()
+    assert el('#nums dd').all_inner_texts() == same_totals
+    inspect(page, '세무자료 포함 변경')
+
+    el('#undo').click()
+    el('[data-answer=apart]').click()
+    assert el('#nums dd').first.inner_text() == '2,223,300원'
+    el('#run').click()
+    assert el('#choices').is_visible() and el('#nums dd').all_inner_texts() == initial
+    kit_card(page, '세무자료', [('정식판 9,900원 자세히 보기', 136133), ('무료 체험판 0원으로 내 파일 열기', 136136)],
+             ['제한하지', '사라집니다'])
+
+
 def offline(browser, width):
     with browser.new_context(offline=True, locale='ko-KR', viewport={'width': width, 'height': 844},
                              is_mobile=width < 600, has_touch=width < 600) as context:
@@ -404,8 +503,11 @@ if __name__ == '__main__':
             with browser.new_context(locale='ko-KR', viewport={'width': size, 'height': 844},
                                      is_mobile=True, has_touch=True) as context:
                 context.route('**/*', local)
-                bookkeep_from_blog(watch(context, ORIGIN))
-            print(f'{size}px 장부 블로그 경로, 붙여넣기·한도 검사 통과, 오류·외부 요청·넘침 0')
+                page = watch(context, ORIGIN)
+                bookkeep_from_blog(page)
+                payroll_polish(page)
+                tax_polish(page)
+            print(f'{size}px 장부·급여·세무자료 3종 검사 통과, 오류·외부 요청·넘침 0')
         for size in (390, 1280):
             offline(browser, size)
             served(browser, size)
