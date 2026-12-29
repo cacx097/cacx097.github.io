@@ -99,6 +99,94 @@ def check_print(page, name):
     assert re.search(rb'/MediaBox\s*\[0 0 59[45]\.\d+ 84[12]\.\d+\]', pdf), name
 
 
+def enter_text(page, field, text):
+    field.focus()
+    field.select_text()
+    page.keyboard.insert_text(text)
+
+
+def bill_polish(page):
+    el = page.locator
+    page.goto(ORIGIN + '/bill-demo/')
+    assert [el('#' + part).inner_text() for part in ('supply', 'vat', 'total')] == [
+        '1,280,000원', '128,000원', '1,408,000원']
+    inspect(page, '청구 체험 기본 화면')
+    target = el('#target')
+    for amount in (' 967,\u00a0000 원 ', ' ₩ 967 000 원 '):
+        enter_text(page, target, amount)
+        assert el('#g3').inner_text() == '999,980원' and not el('#err').inner_text(), amount
+        target.blur()
+        assert target.input_value() == '967,000', amount
+    for bad in ('-1원', '0원', '1원2', '9,67원', '금액없음'):
+        enter_text(page, target, bad)
+        assert target.get_attribute('aria-invalid') == 'true' and el('#err').inner_text(), bad
+        assert el('#g3').inner_text() == '금액을 입력해 주세요', bad
+    enter_text(page, target, ' 967,000,000,001 원 ')
+    assert el('#g3').inner_text() == '한도 초과' and el('#g2').inner_text() != '한도 초과'
+    enter_text(page, target, ' 978,000,000,000 원 ')
+    # 청구액 1조 원과 실수령액이 같은 더 낮은 청구액이 있다.
+    assert el('#g2').inner_text() == '999,999,999,980원'
+    inspect(page, '청구 체험 한도 내 금액')
+    over = ' 978,000,000,001 원 '
+    enter_text(page, target, over)
+    target.blur()
+    assert target.input_value() == over and target.get_attribute('aria-invalid') == 'true'
+    assert el('#g2').inner_text() == '한도 초과' and '1조 원' in el('#err').inner_text()
+    inspect(page, '청구 체험 한도 초과')
+
+
+def match_polish(page):
+    el = page.locator
+    page.goto(ORIGIN + '/match-demo/')
+    assert el('input').count() == 0
+    assert el('#rawPeople tr').count() == 12 and el('#rawBank tr').count() == 16
+    inspect(page, '입금 대조 체험 기본 화면')
+    el('#run').click()
+    assert el('#nums dd').all_inner_texts() == ['400,000원', '2명', '1명', '1명', '1건']
+    assert el('#nums small').all_inner_texts() == ['8명', '80,000원', '10,000원 부족', '50,000원', '50,000원']
+    inspect(page, '입금 대조 체험 첫 결과')
+
+
+def quote_polish(page):
+    el = page.locator
+    page.goto(ORIGIN + '/quote-demo/')
+    assert el('#nums dd').all_inner_texts() == ['1,800,000원', '180,000원', '1,980,000원']
+    inspect(page, '견적 체험 기본 화면')
+    price, qty, adjust = el('[data-k=price]').first, el('[data-k=qty]').first, el('#adjust')
+    for field, text in ((price, ' ₩ 56,\u00a0000.4 원 '), (qty, ' 24.00 '), (adjust, ' 68,\u00a0000 원 ')):
+        enter_text(page, field, text)
+        assert el('#nums .main dd').inner_text() == '1,980,000원' and not el('#err').inner_text(), text
+        field.blur()
+    assert price.input_value() == '56,000' and adjust.input_value() == '68,000'
+    for field, good, rejected in (
+        (price, '56000', ('-1원', '1원2', '1,00원', '금액없음', ' 100,000,000,000 원 ')),
+        (qty, '24', ('-1', '2.001', '0.000000001', '24원', ' 1,000,000,001 ')),
+        (adjust, '68000', ('-1원', '1,00원', '금액없음', ' 1,868,001 원 ')),
+    ):
+        for bad in rejected:
+            enter_text(page, field, bad)
+            assert el('#print').is_disabled() and el('#err').inner_text(), bad
+        enter_text(page, field, good)
+        assert el('#print').is_enabled(), good
+    enter_text(page, qty, ' 1 ')
+    enter_text(page, price, ' 100,000,000,000 원 ')
+    assert el('#print').is_disabled() and '견적 합계' in el('#err').inner_text()
+    el('#mode').select_option('none')
+    enter_text(page, adjust, ' 524,000 원 ')
+    assert el('#nums .main dd').inner_text() == '100,000,000,000원'
+    inspect(page, '견적 체험 최대 유효 금액')
+
+
+def check_card_wrapping(page, selector):
+    card = page.locator(selector)
+    for item in [card.locator('h2'), *card.locator('a').all()]:
+        assert item.evaluate('(el) => getComputedStyle(el).textWrapStyle') == 'balance'
+        box = item.bounding_box()
+        assert 0 <= box['x'] and box['x'] + box['width'] <= page.viewport_size['width']
+        if item.get_attribute('href') is not None:
+            assert box['height'] >= 44
+
+
 def exercise(page, name):
     el = page.locator
     if name == 'quote':
@@ -507,7 +595,10 @@ if __name__ == '__main__':
                 bookkeep_from_blog(page)
                 payroll_polish(page)
                 tax_polish(page)
-            print(f'{size}px 장부·급여·세무자료 3종 검사 통과, 오류·외부 요청·넘침 0')
+                for polish, card in ((bill_polish, '.compare'), (match_polish, '.buy'), (quote_polish, '.buy')):
+                    polish(page)
+                    check_card_wrapping(page, card)
+            print(f'{size}px 한국어 체험 6종 검사 통과, 오류·외부 요청·넘침 0')
         for size in (390, 1280):
             offline(browser, size)
             served(browser, size)

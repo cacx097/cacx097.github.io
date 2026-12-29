@@ -107,7 +107,10 @@ test('장부 체험 공유 이미지의 주소와 크기는 전용 PNG와 일치
 })
 
 for (const [name, label, alt] of [
+  ['bill', '청구·미수금 키트', /1,408,000원.*1,280,000원.*128,000원/],
+  ['match', '입금 대조 키트', /12명.*16줄.*미입금 2명.*80,000원.*중복 의심은 1건/],
   ['payroll', '급여 키트', /10,700원.*14시간.*149,800원.*15시간.*192,600원/],
+  ['quote', '견적서 키트', /1,800,000원.*180,000원.*1,980,000원/],
   ['tax', '세무자료 키트', /110만 원 일곱 칸.*가상 거래 27건/],
 ]) {
   test(`${label}의 전용 공유 PNG와 메타데이터가 일치한다`, () => {
@@ -175,6 +178,17 @@ test('장부 계산기는 블로그 세율을 선택하고 다음 입력에서 �
   node('net').input()
   assert.equal(node('err').textContent, '1,000억 원까지 계산합니다.')
   assert.equal(node('gross').textContent, '금액을 입력해 주세요')
+})
+
+test('청구, 입금 대조, 견적 체험은 기존 가격과 무료 범위를 표시한다', () => {
+  for (const [name, copy] of [
+    ['bill', ['5줄까지', '지원하지 않습니다', '무료', '크티 상품 페이지에서 확인']],
+    ['match', ['20명까지', '인원을 제한하지 않습니다', '0원', '9,900원']],
+    ['quote', ['6줄, 인쇄', '용역계약서 인쇄와 워드용 파일(rtf)', '12,900원']],
+  ]) {
+    const page = pages[`${name}-demo/index.html`]
+    for (const line of copy) assert.ok(page.text.includes(line), `${name}: ${line}`)
+  }
 })
 
 function checkLink(href, source) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hsmd652yztNZqDa5S5tjqTioaj7TR9CzpNb4zmVAv6U=' 'sha256-SECbQBUc5PvfuQ3bJQy3PvzKVqSJHIsYDSDyuScGbMw='; style-src 'sha256-Ejt8zARTgR8pbpawbX5oNbCtefkkekxdSlPhVIFgyH0='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hsmd652yztNZqDa5S5tjqTioaj7TR9CzpNb4zmVAv6U=' 'sha256-SECbQBUc5PvfuQ3bJQy3PvzKVqSJHIsYDSDyuScGbMw='; style-src 'sha256-SPW64UDLEXdaa1j75ZhA1XeZvkTU9lC1nPYi8bSiCHw='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="가상의 회비 명단 12명과 통장 내역 16줄을 맞춰 안 낸 사람, 나눠 낸 입금, 중복 입금과 환불을 확인하는 체험 페이지입니다.">
 <link rel="icon" href="data:,">
@@ -13,8 +13,11 @@
 <meta property="og:title" content="통장 입금과 받을 돈 명단 대조 체험">
 <meta property="og:description" content="가상의 회비 명단 12명과 통장 내역 16줄을 맞춰 안 낸 사람, 나눠 낸 입금, 중복 입금과 환불을 확인하는 체험 페이지입니다.">
 <meta property="og:url" content="https://cacx097.github.io/match-demo/">
-<meta property="og:image" content="https://cacx097.github.io/solo-pack/preview.png">
-<meta property="og:image:alt" content="견적과 청구부터 장부까지 여섯 가지 업무를 고르는 체험 화면">
+<meta property="og:site_name" content="입금 대조 키트">
+<meta property="og:image" content="https://cacx097.github.io/match-demo/og-match-demo.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="가상 회비 명단 12명과 통장 내역 16줄을 대조한 첫 결과입니다. 미입금 2명에 80,000원, 중복 의심은 1건입니다.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -95,6 +98,10 @@ footer a{color:var(--teal-dark);display:inline-block;padding:4px 0}
 @media(max-width:560px){
   .start,.two{grid-template-columns:minmax(0,1fr)}.nums div{grid-column:span 3}.nums .main,.nums div:last-child{grid-column:1/-1}.nums .main dd{font-size:22px}
   .btns .go,.btns .plain{font-size:15px;padding:8px}.list{font-size:14px}.people .own{display:none}
+  h1,#h-src,.buy h2,.buy .btn,.btns button,.start button{text-wrap:balance}
+  .buy .btn,.btns button{min-width:0}.btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vs{table-layout:fixed}.vs thead th{width:auto}.vs thead th:first-child{width:23%}
+  .vs th,.vs td{padding-inline:4px}
 }
 .skip{position:fixed;top:8px;left:8px;z-index:9999;padding:10px 16px;background:white;color:#0a5058}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0}
