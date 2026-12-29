@@ -173,6 +173,45 @@ def exercise(page, name):
     inspect(page, name + ' 결과')
 
 
+def bookkeep_from_blog(page):
+    url = ORIGIN + '/bookkeep-demo/'
+    el = page.locator
+    page.goto(url + '?rate=2.2')
+    assert el('[name=rate][value="2"]').is_checked()
+    assert el('#net').input_value() == '978,000'
+    assert el('#gross').inner_text() == '1,000,000원'
+    assert el('#held').inner_text() == '22,000원'
+    assert el('#parts').inner_text() == '소득세 20,000원, 지방소득세 2,000원'
+    assert el('.rev + .buy .compare h2').all_text_contents() == [
+        '무료 체험판으로 되는 것', '12,900원 정식 키트에서 되는 것',
+    ]
+    buy = page.get_by_role('link', name='크티에서 12,900원 키트 보기')
+    assert buy.is_visible() and buy.bounding_box()['height'] >= 44
+    assert buy.get_attribute('href') == 'https://ctee.kr/item/store/136233'
+    inspect(page, '장부 블로그 첫 화면')
+
+    el('#net').fill('489000')
+    assert el('#gross').inner_text() == '500,000원'
+    assert el('#held').inner_text() == '11,000원'
+    assert page.url == url + '?rate=2.2'
+    inspect(page, '장부 블로그 입력 결과')
+    el('[name=rate][value="3"]').check()
+    assert el('#net').input_value() == '489,000'
+    assert el('#held').inner_text() != '11,000원'
+    el('#net').fill('1,00')
+    assert el('#net').get_attribute('aria-invalid') == 'true'
+    assert el('#gross').inner_text() == '금액을 입력해 주세요'
+    el('#net').fill('978000')
+    assert el('#net').get_attribute('aria-invalid') == 'false'
+    assert not el('#err').inner_text()
+
+    for query in ('?rate=3.3', '?rate=22', '?amount=978000'):
+        page.goto(url + query)
+        assert el('[name=rate][value="3"]').is_checked(), query
+        assert el('#net').input_value() == '967,000', query
+        assert el('#held').inner_text() == '33,000원', query
+
+
 def offline(browser, width):
     with browser.new_context(offline=True, locale='ko-KR', viewport={'width': width, 'height': 844},
                              is_mobile=width < 600, has_touch=width < 600) as context:
@@ -249,13 +288,14 @@ def served(browser, width):
             inspect(page, page.url)
             page.locator('footer a').click()
             page.wait_for_url(ORIGIN + '/solo-pack/index.html')
+        bookkeep_from_blog(page)
         for policy in POLICIES:
             page.goto(ORIGIN + '/' + policy)
             inspect(page, policy)
         for game in [*ONESTORE, 'odd-shop']:
             page.goto(ORIGIN + '/' + game + '/')
             play(page, game)
-        print(f'{width}px 로컬 응답 허브와 6종, 정책 2개, 게임 4종 첫 조작, 오류·외부 요청·넘침 0')
+        print(f'{width}px 로컬 응답 허브와 6종, 장부 블로그 경로, 정책 2개, 게임 4종 첫 조작, 오류·외부 요청·넘침 0')
 
 
 def embedded(browser, width, mode):

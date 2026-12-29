@@ -83,6 +83,41 @@ test('공개 문서 전체의 언어, 제목, 확대, 대표 주소, 공유 정�
   }
 })
 
+test('장부 체험 검색 정보는 두 세율과 무료 체험을 표시한다', () => {
+  const page = pages['bookkeep-demo/index.html']
+  assert.match(page.title, /2027년 프리랜서 원천징수 계산기.*2\.2%.*3\.3%/)
+  assert.match(meta(page, 'description')[0], /1인 사업자.*무료 간편장부/)
+  assert.equal(page.schema[0].isAccessibleForFree, true)
+  assert.deepEqual(page.schema[0].offers, { '@type': 'Offer', price: 0, priceCurrency: 'KRW' })
+})
+
+test('장부 계산기는 블로그 세율을 선택하고 다음 입력에서 두 금액을 즉시 갱신한다', () => {
+  const source = read('bookkeep-demo/index.html')
+  const script = source.split('<script>')[1].split('</script>')[0]
+  const nodes = new Map()
+  const node = id => {
+    if (!nodes.has(id)) nodes.set(id, {
+      value: id === 'net' ? '967,000' : '',
+      addEventListener(event, callback) { this[event] = callback },
+      setAttribute() {},
+    })
+    return nodes.get(id)
+  }
+  const rates = [{ value: '3', checked: true }, { value: '2', checked: false }]
+  runInNewContext(script, { URLSearchParams, window: { location: { search: '?rate=2.2' } }, document: {
+    getElementById: node,
+    querySelector: query => query.endsWith(':checked') ? (rates[1].checked ? rates[1] : rates[0]) : rates[1],
+    querySelectorAll: () => [],
+  } })
+  assert.equal(node('net').value, '978,000')
+  assert.equal(node('gross').textContent, '1,000,000원')
+  assert.equal(node('held').textContent, '22,000원')
+  node('net').value = '489000'
+  node('net').input()
+  assert.equal(node('gross').textContent, '500,000원')
+  assert.equal(node('held').textContent, '11,000원')
+})
+
 function checkLink(href, source) {
   assert.ok(href?.trim(), source)
   const u = new URL(href, base + source)
