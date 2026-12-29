@@ -14,6 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 HUB = (ROOT / 'solo-pack/index.html').as_uri()
 DEMOS = {'quote', 'bill', 'tax', 'payroll', 'match', 'bookkeep'}
 KIT_DIRS = {'solo-pack'} | {name + '-demo' for name in DEMOS}
+EN_DESKS = {
+    'change-order-demo.html': 'client-scope-change-order-desk',
+    'invoice-demo.html': 'invoice-to-paid-desk',
+    'tax-profit-demo.html': 'freelance-tax-profit-desk',
+}
+GUMROAD = 'https://cacx.gumroad.com/l/'
 ORIGIN = 'https://cacx097.github.io'
 ONESTORE = ['moving-block-puzzle', 'stardust-bakery', 'ipo-ant-tycoon']
 POLICIES = ['privacy.html', 'odd-shop/privacy.html']
@@ -31,7 +37,7 @@ def watch(context, origin, sdk_mode=None):
     def request(req):
         if not req.url.startswith(origin + '/') and not sdk_request(req):
             errors.append(('외부 요청', req.url))
-        if req.url.split('/')[-2] in KIT_DIRS and req.resource_type != 'document':
+        if req.url.split('/')[-2] in KIT_DIRS | {'en-pack'} and req.resource_type != 'document':
             errors.append(('별도 리소스', req.url))
         if (req.method != 'GET' and not sdk_request(req)) or req.post_data:
             errors.append(('요청 내용', req.url))
@@ -103,6 +109,121 @@ def enter_text(page, field, text):
     field.focus()
     field.select_text()
     page.keyboard.insert_text(text)
+
+
+def paste_number(page, selector, text):
+    field = page.locator(selector)
+    field.focus()
+    handled = field.evaluate("""(el, text) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', text)
+      return !el.dispatchEvent(new ClipboardEvent('paste', {bubbles:true, cancelable:true, clipboardData}))
+    }""", text)
+    assert handled, selector
+
+
+def en_pack_polish(browser, width):
+    hub = ORIGIN + '/en-pack/index.html'
+    with browser.new_context(locale='en-US', is_mobile=True, has_touch=True,
+                             viewport={'width': width, 'height': 844}) as context:
+        context.route('**/*', local)
+        page = watch(context, ORIGIN)
+        el = page.locator
+
+        def verify_layout(name):
+            assert page.evaluate('innerWidth') == width
+            inspect(page, name)
+            clipped = el('h1, .primary:visible, .quiet:visible, .cards article, .summary').evaluate_all(
+                """items => items.filter(el => {
+                  const box = el.getBoundingClientRect()
+                  return box.left < 0 || box.right > innerWidth ||
+                    (el.clientWidth && el.scrollWidth > el.clientWidth)
+                }).map(el => el.textContent.trim())""")
+            assert not clipped, (width, name, clipped)
+            for button in el('.primary:visible, .quiet:visible').all():
+                assert button.bounding_box()['height'] >= 44
+                assert button.evaluate("el => getComputedStyle(el).textWrapStyle") == 'balance'
+
+        def verify_links(slugs):
+            links = el('a[href^="https://"]').evaluate_all(
+                'links => links.map(a => [a.href, a.target, a.rel, a.innerText])')
+            assert {url for url, *_ in links} == {GUMROAD + slug for slug in slugs}, links
+            for url, target, rel, label in links:
+                assert target == '_blank' and rel.split() == ['noopener', 'noreferrer'], url
+                assert ('$39' if url.endswith('/solo-business-os-bundle') else '$19') in label, url
+
+        def verify_invalid(selector, result, invalid_result, texts):
+            for raw in texts:
+                paste_number(page, selector, raw)
+                assert el(selector).evaluate('field => !field.validity.valid'), raw
+                assert el(result).inner_text() == invalid_result and el('#error').inner_text(), raw
+                assert not el('#preview:not([disabled]):not([aria-disabled=true]), #settle:enabled').count(), raw
+
+        page.goto(hub)
+        verify_layout('영문 체험 허브')
+        verify_links([*EN_DESKS.values(), 'solo-business-os-bundle'])
+        assert el('#hours').evaluate('field => getComputedStyle(field).color') == 'rgb(23, 33, 43)'
+        bundle = el('#bundles article').first
+        assert 'Invoice to Paid and Tax & Profit' in bundle.inner_text()
+        assert 'The Change-Order Desk is sold separately.' in bundle.inner_text()
+        assert el('#bundles article').nth(1).locator('a').count() == 0
+        assert el('.cards:not(.future) .try').evaluate_all('links => links.map(a => a.getAttribute("href"))') == list(EN_DESKS)
+        assert el('#amount').inner_text() == '$360.00'
+        verify_invalid('#rate', '#fee', '?', ['-$1.00', 'invalid', '$10,000', '1,20'])
+        paste_number(page, '#hours', ' 2.5 ')
+        paste_number(page, '#rate', ' $ 1, 234.50 ')
+        assert el('#rate').input_value() == '1234.50' and not el('#error').inner_text()
+        assert el('#amount').inner_text() == '$3,086.25'
+        el('#preview').click()
+        el('dialog[open]').wait_for()
+        assert el('#pdfFee').inner_text() == '$3,086.25'
+        assert el('#pdfTotal').inner_text() == '$5,486.25'
+        el('#close').click()
+        el('header .buy').click()
+        page.wait_for_url(hub)
+
+        for index, (file, slug) in enumerate(EN_DESKS.items()):
+            el('.cards:not(.future) .try').nth(index).click()
+            page.wait_for_url(ORIGIN + '/en-pack/' + file)
+            verify_layout(file)
+            verify_links([slug])
+            if file == 'change-order-demo.html':
+                assert el('#total').inner_text() == '$360.00'
+                paste_number(page, '#base', ' $12,\u00a0345.67 ')
+                paste_number(page, '.rate', ' $1 234.50 ')
+                assert el('#newTotal').inner_text() == '$16,049.17'
+                el('#add').click()
+                paste_number(page, '.change:last-child .rate', ' $ 2,000.00 ')
+                assert el('#total').inner_text() == '$5,703.50'
+                verify_invalid('.change:last-child .days', '#total', 'Check inputs', ['-1', '1.5', '366'])
+                el('#reset').click()
+                assert el('#newTotal').inner_text() == '$2,760.00'
+            elif file == 'invoice-demo.html':
+                assert el('#balance').inner_text() == '$500.00'
+                paste_number(page, '#invoice', ' $1,234.50 ')
+                paste_number(page, '#paid', ' $234.25 ')
+                assert el('#balance').inner_text() == '$1,000.25'
+                verify_invalid('#paid', '#balance', 'Check inputs', ['-1', 'text', '$1,000,000'])
+                paste_number(page, '#paid', '0')
+                el('#settle').click()
+                assert el('#balance').inner_text() == '$0.00' and el('#status').inner_text() == 'Paid in full'
+            else:
+                assert el('#gap').inner_text() == '$300.00'
+                paste_number(page, '#income', '$ 12,345.67 ')
+                paste_number(page, '#costs', ' $ 2,345.67 ')
+                assert el('#profit').inner_text() == '$10,000.00'
+                assert el('#hourly').inner_text() == '$250.00' and el('#gap').inner_text() == '$2,300.00'
+                verify_invalid('#percent', '#hourly', 'Check inputs', ['-1', 'text', '100.01'])
+                paste_number(page, '#percent', ' 25 ')
+                paste_number(page, '#income', '$999,999.99')
+                paste_number(page, '#costs', '0')
+                paste_number(page, '#hours', '0.01')
+                assert el('#hourly').inner_text() == '$99,999,999.00'
+                verify_layout('세무 체험 최대 시급')
+            el('header .buy').click()
+            page.wait_for_url(hub)
+
+    print(f'{width}px 영문 체험 4개 통과, 왕복·상품·붙여넣기·계산·줄바꿈 검사, 오류·외부 요청·넘침 0')
 
 
 def bill_polish(page):
@@ -655,6 +776,7 @@ if __name__ == '__main__':
                     polish(page)
                     check_card_wrapping(page, card)
             print(f'{size}px 한국어 체험 6종 검사 통과, 오류·외부 요청·넘침 0')
+            en_pack_polish(browser, size)
         for size in (390, 1280):
             offline(browser, size)
             served(browser, size)

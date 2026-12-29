@@ -277,6 +277,62 @@ test('영문 체험 3종과 실제 판매 중인 상품만 연결하고 입력�
   }
 })
 
+test('영문 4개 페이지의 공용 OG PNG, 좁은 화면 스타일 및 상품 구성', () => {
+  const path = 'en-pack/og-en-pack.png'
+  const png = readFileSync(path)
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  const size = [png.readUInt32BE(16), png.readUInt32BE(20)]
+  assert.deepEqual(size, [1200, 630])
+  for (const file of enKits) {
+    const page = pages[file]
+    assert.deepEqual(meta(page, 'og:site_name'), ['Freelance Desks'])
+    assert.deepEqual(meta(page, 'og:image'), [base + path])
+    assert.deepEqual(meta(page, 'og:image:width'), [String(size[0])])
+    assert.deepEqual(meta(page, 'og:image:height'), [String(size[1])])
+    assert.match(meta(page, 'og:image:alt')[0], /three free demos.*\$360.*\$500.*\$300/)
+    assert.match(page.css, /@media\(max-width:(?:380|480)px\)/)
+    assert.match(page.css, /(?:\.primary|h1)[^{}]*\{[^}]*text-wrap:balance/)
+    for (const link of tags(page, 'a').filter(a => storeLinks(file).includes(a.href))) {
+      assert.equal(link.target, '_blank', file)
+    }
+  }
+  const bundle = pages[enHub].text.join(' ')
+  assert.match(bundle, /\$39 once.*Invoice to Paid and Tax & Profit.*The Change-Order Desk is sold separately\./s)
+})
+
+test('영문 숫자 붙여넣기 규칙은 금액을 정규화하고 잘못된 표기는 계산에 넣지 않는다', () => {
+  for (const file of enKits) {
+    const listener = read(file).match(/document\.addEventListener\('paste',[\s\S]+?\n\}\)/)?.[0]
+    assert.ok(listener, file)
+    const added = new Map()
+    runInNewContext(listener, { document: { addEventListener: (name, fn) => added.set(name, fn) }, Event })
+    const paste = added.get('paste')
+    for (const [raw, value] of [
+      [' $ 1, 234.50 ', '1234.50'],
+      ['9\u202f001', '9001'],
+      ['.25', '.25'],
+      ['-2', '-2'],
+      ['1,00.00', ''],
+      ['1 2', ''],
+      ['12USD', ''],
+      ['2e2', ''],
+      ['$$25', ''],
+    ]) {
+      const field = { type: 'number', value: '120', dispatchEvent: event => {
+        assert.equal(event.type, 'input')
+        assert.equal(event.bubbles, true)
+      } }
+      let handled = false
+      paste({ target: field, clipboardData: { getData: type => {
+        assert.equal(type, 'text/plain')
+        return raw
+      } }, preventDefault: () => { handled = true } })
+      assert.equal(handled, true, file)
+      assert.equal(field.value, value, file + ' ' + raw)
+    }
+  }
+})
+
 test('다른 상품, 전송 속성, 외부 리소스와 빈 아이콘을 가장한 링크를 거부한다', () => {
   const file = 'bill-demo/index.html'
   const href = storeLinks(file)[0]
