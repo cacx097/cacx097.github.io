@@ -183,7 +183,7 @@ def bookkeep_from_blog(page):
     assert el('#held').inner_text() == '22,000원'
     assert el('#parts').inner_text() == '소득세 20,000원, 지방소득세 2,000원'
     assert el('.rev + .buy .compare h2').all_text_contents() == [
-        '무료 체험판으로 되는 것', '12,900원 정식 키트에서 되는 것',
+        '무료 체험판으로 되는 것', '정식 키트 12,900원',
     ]
     buy = page.get_by_role('link', name='크티에서 12,900원 키트 보기')
     assert buy.is_visible() and buy.bounding_box()['height'] >= 44
@@ -195,6 +195,23 @@ def bookkeep_from_blog(page):
     assert el('#held').inner_text() == '11,000원'
     assert page.url == url + '?rate=2.2'
     inspect(page, '장부 블로그 입력 결과')
+
+    net = el('#net')
+    for value in ('1000000원', ' 1,000,000 원 '):
+        net.select_text()
+        page.keyboard.insert_text(value)
+        assert el('#gross').inner_text() == '1,022,480원', value
+        assert el('#held').inner_text() == '22,480원', value
+        assert net.get_attribute('aria-invalid') == 'false', value
+        net.press('Tab')
+        assert net.input_value() == '1,000,000', value
+    net.select_text()
+    page.keyboard.insert_text(' 100,000,000,001 원 ')
+    assert net.get_attribute('aria-invalid') == 'true'
+    assert el('#err').inner_text() == '1,000억 원까지 계산합니다.'
+    inspect(page, '장부 블로그 한도 초과')
+
+    net.fill('489000')
     el('[name=rate][value="3"]').check()
     assert el('#net').input_value() == '489,000'
     assert el('#held').inner_text() != '11,000원'
@@ -383,6 +400,12 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, args=['--mute-audio', '--disable-gpu', '--disable-background-networking'])
         print('Chromium', browser.version)
+        for size in (320, 360):
+            with browser.new_context(locale='ko-KR', viewport={'width': size, 'height': 844},
+                                     is_mobile=True, has_touch=True) as context:
+                context.route('**/*', local)
+                bookkeep_from_blog(watch(context, ORIGIN))
+            print(f'{size}px 장부 블로그 경로, 붙여넣기·한도 검사 통과, 오류·외부 요청·넘침 0')
         for size in (390, 1280):
             offline(browser, size)
             served(browser, size)

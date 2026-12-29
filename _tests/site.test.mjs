@@ -91,6 +91,21 @@ test('장부 체험 검색 정보는 두 세율과 무료 체험을 표시한다
   assert.deepEqual(page.schema[0].offers, { '@type': 'Offer', price: 0, priceCurrency: 'KRW' })
 })
 
+test('장부 체험 공유 이미지의 주소와 크기는 전용 PNG와 일치한다', () => {
+  const page = pages['bookkeep-demo/index.html']
+  const image = 'bookkeep-demo/og-bookkeep-demo.png'
+  assert.deepEqual(meta(page, 'og:site_name'), ['장부 키트'])
+  assert.deepEqual(meta(page, 'og:image'), [base + image])
+  const png = readFileSync(image)
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR')
+  assert.deepEqual(meta(page, 'og:image:width'), ['1200'])
+  assert.deepEqual(meta(page, 'og:image:height'), ['630'])
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
+  assert.match(meta(page, 'og:image:alt')[0], /3\.3%.*2\.2%.*1,000,000원/)
+})
+
 test('장부 계산기는 블로그 세율을 선택하고 다음 입력에서 두 금액을 즉시 갱신한다', () => {
   const source = read('bookkeep-demo/index.html')
   const script = source.split('<script>')[1].split('</script>')[0]
@@ -116,6 +131,29 @@ test('장부 계산기는 블로그 세율을 선택하고 다음 입력에서 �
   node('net').input()
   assert.equal(node('gross').textContent, '500,000원')
   assert.equal(node('held').textContent, '11,000원')
+
+  for (const text of ['1000000원', ' 1,000,000 원 ', '1, 000,\u00a0000 원']) {
+    node('net').value = text
+    node('net').input()
+    assert.equal(node('gross').textContent, '1,022,480원', text)
+    assert.equal(node('held').textContent, '22,480원', text)
+    assert.equal(node('err').textContent, '', text)
+    node('net').change()
+    assert.equal(node('net').value, '1,000,000', text)
+  }
+  for (const text of ['- 1원', '0원', '백만 원', '1원2', '1,00원', '1,,000 원']) {
+    node('net').value = text
+    node('net').input()
+    assert.match(node('err').textContent, /^1원 이상의 숫자/, text)
+    assert.equal(node('gross').textContent, '금액을 입력해 주세요', text)
+  }
+  node('net').value = ' 100,000,000,000 원 '
+  node('net').input()
+  assert.equal(node('err').textContent, '')
+  node('net').value = ' 100,000,000,001 원 '
+  node('net').input()
+  assert.equal(node('err').textContent, '1,000억 원까지 계산합니다.')
+  assert.equal(node('gross').textContent, '금액을 입력해 주세요')
 })
 
 function checkLink(href, source) {
