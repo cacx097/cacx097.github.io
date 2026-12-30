@@ -150,7 +150,10 @@ def en_pack_polish(browser, width):
             assert {url for url, *_ in links} == {GUMROAD + slug for slug in slugs}, links
             for url, target, rel, label in links:
                 assert target == '_blank' and rel.split() == ['noopener', 'noreferrer'], url
-                assert ('$39' if url.endswith('/solo-business-os-bundle') else '$19') in label, url
+                if url.endswith(('-retainer-os', '-launch-os')):
+                    assert 'editions on Gumroad' in label, url
+                else:
+                    assert ('$39' if url.endswith('/solo-business-os-bundle') else '$19') in label, url
 
         def verify_invalid(selector, result, invalid_result, texts):
             for raw in texts:
@@ -161,7 +164,7 @@ def en_pack_polish(browser, width):
 
         page.goto(hub)
         verify_layout('영문 체험 허브')
-        verify_links([*EN_DESKS.values(), 'solo-business-os-bundle'])
+        verify_links([*EN_DESKS.values(), 'solo-business-os-bundle', 'freelance-pricing-retainer-os', 'solo-maker-launch-os'])
         assert el('#hours').evaluate('field => getComputedStyle(field).color') == 'rgb(23, 33, 43)'
         bundle = el('#bundles article').first
         assert 'Invoice to Paid and Tax & Profit' in bundle.inner_text()
@@ -345,8 +348,10 @@ def hub_polish(page):
         link = card.get_by_role('link', name=label, exact=True)
         assert row.locator('th').inner_text() == name.upper() + '-KIT'
         assert row.locator('.n').inner_text() == price
+        gig = [978073, 978013, 978064, 978051, 978906, 995351][index]
         products = [paid] if free is None else [free, paid]
-        assert row.locator('a').evaluate_all('links => links.map(a => a.href)') == [
+        assert row.locator('a').last.get_attribute('href') == f'https://kmong.com/gig/{gig}'
+        assert row.locator('a').evaluate_all('links => links.slice(0,-1).map(a => a.href)') == [
             f'https://ctee.kr/item/store/{product}' for product in products
         ]
         for store_link in row.locator('a').all():
@@ -360,7 +365,7 @@ def hub_polish(page):
     assert '등록 준비 중' in page.locator('.cmp .pack').inner_text()
     assert '71,400원' in page.locator('section[aria-labelledby="h-cmp"]').inner_text()
     assert not errors, errors
-    print(f'{page.viewport_size["width"]}px 한국어 허브: 6개 체험 링크 왕복, 가격 6개와 크티 링크 9개, 버튼 높이와 글자 잘림 검사 통과')
+    print(f'{page.viewport_size["width"]}px 한국어 허브: 6개 체험 링크 왕복, 가격 6개와 크티 링크 9개와 크몽 링크 6개, 버튼 높이와 글자 잘림 검사 통과')
 
 
 def exercise(page, name):
@@ -500,7 +505,10 @@ def kit_card(page, name, prices, terms):
     card = el('#kit').bounding_box()
     width = page.viewport_size['width']
     assert page.evaluate('innerWidth') == width and 0 <= card['x'] < card['x'] + card['width'] <= width, name
-    links = el('#kit .btn')
+    gig = {'급여': 978906, '세무자료': 978051}[name]
+    assert el('#kit .btn').count() == len(prices) + 1
+    assert el('#kit .btn').nth(1).get_attribute('href') == f'https://kmong.com/gig/{gig}'
+    links = el('#kit .btn[href^="https://ctee.kr/"]')
     assert links.count() == len(prices), name
     for link, (text, item) in zip(links.all(), prices):
         assert link.inner_text() == text, name
@@ -554,7 +562,7 @@ def payroll_polish(page):
     assert el('#nums .main dd').inner_text() == '160,500원'
     assert el('#nums .main small').inner_text() == '5주, 주마다 3시간'
     inspect(page, '급여 주 15시간')
-    kit_card(page, '급여', [('정식판 12,900원 자세히 보기', 136211)], ['휴일근무와', '사라집니다'])
+    kit_card(page, '급여', [('크티 정식판 12,900원 자세히 보기', 136211)], ['휴일근무와', '사라집니다'])
 
 
 def tax_polish(page):
@@ -588,7 +596,7 @@ def tax_polish(page):
     assert el('#nums dd').first.inner_text() == '2,223,300원'
     el('#run').click()
     assert el('#choices').is_visible() and el('#nums dd').all_inner_texts() == initial
-    kit_card(page, '세무자료', [('정식판 9,900원 자세히 보기', 136133), ('무료 체험판 0원으로 내 파일 열기', 136136)],
+    kit_card(page, '세무자료', [('크티 정식판 9,900원 자세히 보기', 136133), ('무료 체험판 0원으로 내 파일 열기', 136136)],
              ['제한하지', '사라집니다'])
 
 

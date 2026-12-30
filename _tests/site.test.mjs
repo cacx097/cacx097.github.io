@@ -229,11 +229,15 @@ function checkLink(href, source) {
 
 function storeLinks(file) {
   if (enKits.includes(file)) {
-    const slugs = file === enHub ? [...Object.values(enProducts), 'solo-business-os-bundle'] : [enProducts[file]]
+    const slugs = file === enHub ? [...Object.values(enProducts), 'solo-business-os-bundle', 'freelance-pricing-retainer-os', 'solo-maker-launch-os'] : [enProducts[file]]
     return slugs.map(s => 'https://cacx.gumroad.com/l/' + s)
   }
   const ids = file === hub ? Object.values(products).flat() : products[posix.dirname(file)] ?? []
-  return ids.map(id => 'https://ctee.kr/item/store/' + id)
+  const gigs = { 136120: 978013, 136233: 995351, 136141: 978064, 136211: 978906, 136149: 978073, 136133: 978051 }
+  return ids.flatMap(id => [
+    'https://ctee.kr/item/store/' + id,
+    ...(gigs[id] ? ['https://kmong.com/gig/' + gigs[id]] : []),
+  ])
 }
 
 function checkHref(file, tag, attrs) {
@@ -363,7 +367,7 @@ test('링크, 조각 주소, 설치 정보, 이미지 크기, 게임과 정책 �
     }
     for (const img of tags(page, 'img')) assert.ok(+img.width && +img.height && 'alt' in img)
   }
-  for (const href of ['odd-shop/', 'privacy.html', 'odd-shop/privacy.html']) {
+  for (const href of ['odd-shop/', 'privacy.html', 'odd-shop/privacy.html', 'solo-pack/', 'en-pack/']) {
     assert.ok(tags(pages['index.html'], 'a').some(a => a.href === href))
   }
   for (const file of ['index.html', hub]) {
@@ -481,6 +485,15 @@ for (const [name, page] of Object.entries(pages)) {
         for (const key of ['aria-label', 'alt', 'placeholder', 'title']) if (attrs[key]) text.push(attrs[key])
       }
       if (name === 'odd-shop/index.html') text.push(manifest.description)
+      if (name === orbit) {
+        // Include the 2.1.3 guidance and end-of-run labels written by the game.
+        const labels = [...read('facet-orbit/orbit.js').matchAll(/"([^"\n\\]*[가-힣][^"\n\\]*)"/g)]
+        assert.ok(labels.some(([, label]) => label === '90초를 다 썼어요'))
+        text.push(...labels.map(([, label]) => label))
+      }
+      if (name === orbit || name === 'index.html' || isKit(name)) {
+        assert.doesNotMatch(text.join('\n'), /[—–•]|\*\*/)
+      }
       writeFileSync(file, text.join('\n'))
       const result = python(['-m', 'gwg', 'check', file, '--mode', 'public', '--platform', 'generic', '--no-record'])
       assert.ok(result.stdout, result.stderr)
@@ -520,12 +533,12 @@ const gameScripts = {
 const loaders = Object.entries(gameScripts).map(([file, [src]]) => posix.join(posix.dirname(file), src))
 const sri = bytes => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 
-test('결맞춤 3D 2.1.2는 지정한 실행본과 글꼴, 저작권 고지, 공유 사진만 담고 하위 경로 안에서 실행한다', () => {
+test('결맞춤 3D 2.1.3는 지정한 실행본과 글꼴, 저작권 고지, 공유 사진만 담고 하위 경로 안에서 실행한다', () => {
   const page = pages[orbit]
   assert.deepEqual(readdirSync('facet-orbit').sort(), [
     'FONT-LICENSES.txt', 'THREE-LICENSE.txt', 'fonts.css', 'index.html', 'orbit.js', 'share.jpg', 'style.css',
   ])
-  assert.equal(page.schema[0].softwareVersion, '2.1.2')
+  assert.equal(page.schema[0].softwareVersion, '2.1.3')
   assert.deepEqual(meta(page, 'og:image'), [base + 'facet-orbit/share.jpg'])
   assert.equal(readFileSync('facet-orbit/share.jpg').readUInt16BE(0), 0xffd8)
   assert.deepEqual(tags(page, 'link').filter(l => l.rel === 'stylesheet').map(l => l.href), ['fonts.css', 'style.css'])
@@ -533,14 +546,11 @@ test('결맞춤 3D 2.1.2는 지정한 실행본과 글꼴, 저작권 고지, 공
   assert.equal(tags(page, 'base').length, 0)
   const csp = tags(page, 'meta').find(m => m['http-equiv'] === 'Content-Security-Policy').content
   assert.match(csp, /^default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; font-src data:; style-src 'self'; script-src( 'sha256-[A-Za-z0-9+/]{43}='){2}$/)
-  // 6d4f95ce의 실행본과 비교한다. 두 인라인 스타일만 각각 SVG 색과 CSS 자동 열로 옮겼다.
+  // 게시용 2.1.3의 실제 바이트를 고정한다. CSP와 SRI는 별도로 대조한다.
   const js = read('facet-orbit/orbit.js')
   assert.doesNotMatch(js, / style=|h5sdk\.onestore\.net|\b(?:fetch|sendBeacon|WebSocket|XMLHttpRequest|EventSource|import)\s*\(/)
-  const original = js.replace('viewBox="-72 -72 144 144" color="', 'viewBox="-72 -72 144 144" style="--gem:')
-    .replace(`ad(e)+'<div class="actions">`,
-      `ad(e).replace('class="figures"','class="figures" style="grid-template-columns:repeat('+e.length+',1fr)"')+'<div class="actions">`)
-  assert.equal(createHash('sha256').update(original).digest('hex'),
-    '0984c506a4d2b5d399c0451586e20c56ca54519a8069f6265a8203985742dfd7')
+  assert.equal(createHash('sha256').update(js).digest('hex'),
+    '2db085f9b7231ae0ff4a96108739b6090d00e4e8313cc3aa4096c36dfb26b5ab')
   assert.equal(createHash('sha256').update(publicSource('facet-orbit/THREE-LICENSE.txt')).digest('hex'),
     'bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601')
 })

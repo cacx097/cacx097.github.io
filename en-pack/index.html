@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-AGHhYlIEmOGPO/rsv3qUdJQSwADHaINW1cX6z3uFD4U='; script-src 'sha256-wTfVCKe8I63RiPWz0z6DcEdgBsqV1LJw+GGBG5fs4RU=' 'sha256-UUbQUI8GDiXkKcwTGjMbcQrPX/CgsPbw1JZekQuE5nE='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-Kchqhggpct9EUratEjVGbHnECQsJBeKHfHJp1QoLeEI='; script-src 'sha256-wTfVCKe8I63RiPWz0z6DcEdgBsqV1LJw+GGBG5fs4RU=' 'sha256-UUbQUI8GDiXkKcwTGjMbcQrPX/CgsPbw1JZekQuE5nE='">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freelance Desks | Try three offline tools</title>
@@ -112,7 +112,7 @@ article .row:last-child{margin-top:auto;border-top:1px solid var(--line);padding
 #preview[aria-disabled=true]{opacity:.55;cursor:default}
 @media(min-width:1031px){.intro{padding-block:36px}.desk{margin-right:20px}section:not(.hero){padding-top:36px}}
 @media(max-width:720px){.desk{width:min(94%,385px)}.pen{right:7%;bottom:5%}.hero .intro small{letter-spacing:-.01em}}
-#upcoming{margin-top:36px}
+#editions + .columns .quiet{margin-top:auto;min-width:0;max-width:100%}
 
 :root{color-scheme:light;--focus:#b86e00}
 .primary,.quiet,.buy,.try,.reset,.remove{text-align:center;text-wrap:balance}
@@ -131,6 +131,7 @@ article .row:last-child{margin-top:auto;border-top:1px solid var(--line);padding
 .desk{color:var(--ink)}
 article h3{white-space:normal;text-wrap:balance}
 @media(max-width:480px){
+  header.wrap{flex-wrap:wrap;padding-block:10px}
   .hero .actions{align-items:stretch;gap:4px}
   .hero .actions .primary{width:100%}
   .hero .actions .buy{width:100%;min-height:44px}
@@ -232,9 +233,20 @@ article h3{white-space:normal;text-wrap:balance}
       <p>Four products for one person. Invoice to Paid and Tax &amp; Profit come with the Pro pricing and launch kits. The kits also need a spreadsheet app and a text editor. The Change-Order Desk is sold separately.</p>
       <a class="primary" href="https://cacx.gumroad.com/l/solo-business-os-bundle" target="_blank" rel="noopener noreferrer">View $39 bundle on Gumroad <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 18 18 6M7 6h11v11"/></svg></a></article>
     <article><div class="row"><span class="soon">Not yet available</span><strong>Planned price $59</strong></div><h3>Ultimate Freelance Operations Suite</h3>
-      <p>Get the three desks you can try here plus the three below. All six run separately. Both bundles include the same invoicing and tax desks.</p>
+      <p>Get the three desks you can try here plus the three under Coming next. All six run separately. Both bundles include the same invoicing and tax desks.</p>
       <p>No preorders.</p></article>
   </div>
+</section>
+<section aria-labelledby="editions">
+  <h2 id="editions">Explore the two kits separately</h2>
+  <div class="columns">
+    <article><h3>Pricing, Proposal &amp; Retainer OS</h3>
+      <a class="quiet" href="https://cacx.gumroad.com/l/freelance-pricing-retainer-os" target="_blank" rel="noopener noreferrer">Compare pricing kit editions on Gumroad</a></article>
+    <article><h3>Solo Maker &amp; Freelancer Launch OS</h3>
+      <a class="quiet" href="https://cacx.gumroad.com/l/solo-maker-launch-os" target="_blank" rel="noopener noreferrer">Compare launch kit editions on Gumroad</a></article>
+  </div>
+</section>
+<section aria-labelledby="upcoming">
   <h2 id="upcoming">Coming next</h2>
   <div class="cards future" role="group" aria-labelledby="upcoming">
     <article><h3>Client Retainer &amp; Utilization Desk</h3><p>Track a monthly allowance and decide which extra hours to bill.</p></article>

@@ -40,7 +40,7 @@ def play(browser, width, height):
         page.goto(URL)
         page.wait_for_selector('#begin:not(:empty)')
         schema = json.loads(page.locator('script[type="application/ld+json"]').text_content())
-        assert schema['softwareVersion'] == '2.1.2'
+        assert schema['softwareVersion'] == '2.1.3'
         page.evaluate('document.fonts.ready')
         assert page.evaluate('[innerWidth,innerHeight]') == [width, height]
         assert page.inner_text('#relic') == '십육면체 기어 코어'

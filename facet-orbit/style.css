@@ -129,6 +129,7 @@ dialog{text-align:center;color:inherit;border:0;border-radius:6px;padding:34px 3
  background:linear-gradient(172deg,#1d2233f2,#0e111bf7 46%,#0a0c13fa);backdrop-filter:blur(26px);
  box-shadow:0 40px 120px #000d,inset 0 0 0 1px var(--line);outline:1px solid #e3c2841f;outline-offset:-7px}
 dialog[open]{animation:sheet .55s var(--ease)}
+dialog.finish[open]:not(:has(.stars)){animation:none}
 dialog::backdrop{background:radial-gradient(circle,#05060ab3,#030406e0);backdrop-filter:blur(7px)}
 dialog.finish::backdrop{background:linear-gradient(#0000 34%,#030406c7);backdrop-filter:none}
 #close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-color:transparent}

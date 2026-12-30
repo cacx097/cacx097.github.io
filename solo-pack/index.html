@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-69GpexE2ZBV197LMyWOV8x/ZVSppcfr7LuVxlr0Wcwc='; style-src 'sha256-oTjYdrPi2nXQMoMPD6rHVCxcS9YIw+qLZxSkXfp/GdI='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-69GpexE2ZBV197LMyWOV8x/ZVSppcfr7LuVxlr0Wcwc='; style-src 'sha256-j5M1SxNU6R6Dn3CCCIFZqcs1FUU2s8q4bIP4nAVkE6g='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="견적서 작성부터 장부 정리까지 실무 키트 6종을 로그인 없이 가상 자료로 무료 체험할 수 있습니다.">
 <link rel="icon" href="data:,">
@@ -101,6 +101,7 @@ section.box{margin-top:18px}
   .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .cmp tr{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:8px 12px}.cmp :is(th,td){border:0;padding:2px 0}
   .cmp td{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;align-items:baseline}.cmp td::before{content:attr(data-k);color:var(--sub);font-weight:400;font-size:14px}.cmp .n{text-align:left}
+  .cmp td>div,.cmp a{min-width:0;max-width:100%;white-space:normal}
   .cmp .pack{background:#fff8e6}
 }
 .skip{position:fixed;top:8px;left:8px;z-index:9999;padding:10px 16px;background:white;color:#0a5058}
@@ -139,19 +140,19 @@ section.box{margin-top:18px}
   <section class="box" aria-labelledby="h-cmp">
     <h2 id="h-cmp">단품과 번들 비교</h2>
     <table class="cmp">
-      <thead><tr><th scope="col">키트</th><th scope="col">맡는 일</th><th scope="col">무료 체험 범위</th><th scope="col" class="n">정식판</th><th scope="col">크티</th></tr></thead>
+      <thead><tr><th scope="col">키트</th><th scope="col">맡는 일</th><th scope="col">무료 체험 범위</th><th scope="col" class="n">크티 가격</th><th scope="col">판매처</th></tr></thead>
       <tbody>
-        <tr><th scope="row">QUOTE-KIT</th><td data-k="맡는 일">견적서와 단가표, 용역계약서 및 수정 기록</td><td data-k="무료 체험">견적서 6줄 작성과 인쇄</td><td data-k="정식판" class="n">12,900원</td><td data-k="크티"><a href="https://ctee.kr/item/store/136149" rel="noopener noreferrer">QUOTE-KIT 단품 보기</a></td></tr>
-          <tr><th scope="row">BILL-KIT</th><td data-k="맡는 일">견적서와 거래명세서, 청구서 및 미수금 대장</td><td data-k="무료 체험"><div>견적서 5줄 작성과 인쇄, 청구액 역산<br><a href="https://ctee.kr/item/store/136128" rel="noopener noreferrer">청구 무료판 받기</a></div></td><td data-k="정식판" class="n">12,900원</td><td data-k="크티"><a href="https://ctee.kr/item/store/136120" rel="noopener noreferrer">BILL-KIT 단품 보기</a></td></tr>
-          <tr><th scope="row">MATCH-KIT</th><td data-k="맡는 일">받을 돈 명단과 통장 입금 대조</td><td data-k="무료 체험"><div>가상 명단 12명 대조<br><a href="https://ctee.kr/item/store/136143" rel="noopener noreferrer">입금 대조 무료판 받기</a></div></td><td data-k="정식판" class="n">9,900원</td><td data-k="크티"><a href="https://ctee.kr/item/store/136141" rel="noopener noreferrer">MATCH-KIT 단품 보기</a></td></tr>
-          <tr><th scope="row">TAX-KIT</th><td data-k="맡는 일">카드와 통장 내역을 세금계산서와 대조</td><td data-k="무료 체험"><div>가상 거래 27건 정리<br><a href="https://ctee.kr/item/store/136136" rel="noopener noreferrer">세무자료 무료판 받기</a></div></td><td data-k="정식판" class="n">9,900원</td><td data-k="크티"><a href="https://ctee.kr/item/store/136133" rel="noopener noreferrer">TAX-KIT 단품 보기</a></td></tr>
-          <tr><th scope="row">PAYROLL-KIT</th><td data-k="맡는 일">임금명세서 작성, 주휴수당과 4대보험 및 퇴직금 계산</td><td data-k="무료 체험">시급제 직원 한 명의 1월 급여와 임금명세서 미리보기</td><td data-k="정식판" class="n">12,900원</td><td data-k="크티"><a href="https://ctee.kr/item/store/136211" rel="noopener noreferrer">PAYROLL-KIT 단품 보기</a></td></tr>
-        <tr><th scope="row">BOOKKEEP-KIT</th><td data-k="맡는 일">간편장부와 종합소득세 옮겨 적기</td><td data-k="무료 체험">가상 거래 7건 정리</td><td data-k="정식판" class="n">12,900원</td><td data-k="크티"><a href="https://ctee.kr/item/store/136233" rel="noopener noreferrer">BOOKKEEP-KIT 단품 보기</a></td></tr>
-        <tr class="pack"><th scope="row">6종 번들</th><td data-k="맡는 일">위 여섯 키트를 한 번에</td><td data-k="무료 체험">위 체험 페이지</td><td data-k="정식판" class="n">29,900원</td><td data-k="크티"><b>등록 준비 중</b></td></tr>
+        <tr><th scope="row">QUOTE-KIT</th><td data-k="맡는 일">견적서와 단가표, 용역계약서 및 수정 기록</td><td data-k="무료 체험">견적서 6줄 작성과 인쇄</td><td data-k="크티 가격" class="n">12,900원</td><td data-k="판매처"><div><a href="https://ctee.kr/item/store/136149" rel="noopener noreferrer">QUOTE-KIT 크티</a><a href="https://kmong.com/gig/978073" rel="noopener noreferrer">QUOTE-KIT 크몽</a></div></td></tr>
+          <tr><th scope="row">BILL-KIT</th><td data-k="맡는 일">견적서와 거래명세서, 청구서 및 미수금 대장</td><td data-k="무료 체험"><div>견적서 5줄 작성과 인쇄, 청구액 역산<br><a href="https://ctee.kr/item/store/136128" rel="noopener noreferrer">청구 무료판 받기</a></div></td><td data-k="크티 가격" class="n">12,900원</td><td data-k="판매처"><div><a href="https://ctee.kr/item/store/136120" rel="noopener noreferrer">BILL-KIT 크티</a><a href="https://kmong.com/gig/978013" rel="noopener noreferrer">BILL-KIT 크몽</a></div></td></tr>
+          <tr><th scope="row">MATCH-KIT</th><td data-k="맡는 일">받을 돈 명단과 통장 입금 대조</td><td data-k="무료 체험"><div>가상 명단 12명 대조<br><a href="https://ctee.kr/item/store/136143" rel="noopener noreferrer">입금 대조 무료판 받기</a></div></td><td data-k="크티 가격" class="n">9,900원</td><td data-k="판매처"><div><a href="https://ctee.kr/item/store/136141" rel="noopener noreferrer">MATCH-KIT 크티</a><a href="https://kmong.com/gig/978064" rel="noopener noreferrer">MATCH-KIT 크몽</a></div></td></tr>
+          <tr><th scope="row">TAX-KIT</th><td data-k="맡는 일">카드와 통장 내역을 세금계산서와 대조</td><td data-k="무료 체험"><div>가상 거래 27건 정리<br><a href="https://ctee.kr/item/store/136136" rel="noopener noreferrer">세무자료 무료판 받기</a></div></td><td data-k="크티 가격" class="n">9,900원</td><td data-k="판매처"><div><a href="https://ctee.kr/item/store/136133" rel="noopener noreferrer">TAX-KIT 크티</a><a href="https://kmong.com/gig/978051" rel="noopener noreferrer">TAX-KIT 크몽</a></div></td></tr>
+          <tr><th scope="row">PAYROLL-KIT</th><td data-k="맡는 일">임금명세서 작성, 주휴수당과 4대보험 및 퇴직금 계산</td><td data-k="무료 체험">시급제 직원 한 명의 1월 급여와 임금명세서 미리보기</td><td data-k="크티 가격" class="n">12,900원</td><td data-k="판매처"><div><a href="https://ctee.kr/item/store/136211" rel="noopener noreferrer">PAYROLL-KIT 크티</a><a href="https://kmong.com/gig/978906" rel="noopener noreferrer">PAYROLL-KIT 크몽 12,000원</a></div></td></tr>
+        <tr><th scope="row">BOOKKEEP-KIT</th><td data-k="맡는 일">간편장부와 종합소득세 옮겨 적기</td><td data-k="무료 체험">가상 거래 7건 정리</td><td data-k="크티 가격" class="n">12,900원</td><td data-k="판매처"><div><a href="https://ctee.kr/item/store/136233" rel="noopener noreferrer">BOOKKEEP-KIT 크티</a><a href="https://kmong.com/gig/995351" rel="noopener noreferrer">BOOKKEEP-KIT 크몽</a></div></td></tr>
+        <tr class="pack"><th scope="row">6종 번들</th><td data-k="맡는 일">위 여섯 키트를 한 번에</td><td data-k="무료 체험">위 체험 페이지</td><td data-k="크티 가격" class="n">29,900원</td><td data-k="판매처"><b>등록 준비 중</b></td></tr>
       </tbody>
     </table>
-    <p class="tip">단품 여섯 개는 합계 71,400원입니다. 번들은 크티 등록 전이며, 단품은 표의 링크에서 구매할 수 있습니다.</p>
-    <p class="tip">정식판은 이 페이지를 만든 제작자가 판매합니다. PC의 Edge나 Chrome에서 여는 HTML 도구이며, 파일을 받을 때 크티 로그인이 필요할 수 있습니다. 판매자 정보와 환불 안내는 크티 상품 페이지에 있습니다.</p>
+    <p class="tip">크티 단품 여섯 개는 합계 71,400원입니다. 번들은 크티 등록 전이며, 단품은 표의 링크에서 구매할 수 있습니다.</p>
+    <p class="tip">정식판은 이 페이지를 만든 제작자가 판매합니다. PC의 Edge나 Chrome에서 여는 HTML 도구이며, 파일을 받을 때 크티 로그인이 필요할 수 있습니다. 판매자 정보와 환불 안내는 각 판매처의 상품 페이지에 있습니다.</p>
   </section>
 
   <footer>
