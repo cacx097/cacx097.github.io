@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-0FXTP2df9MPT+cECr2mq5hU1lC9No5sBdTq+o0+H+gE=' 'sha256-4KaYcFdI6P5F7JWko8PbmOeNz8HPJl0TzDhnpXsDp9s='; img-src 'self'; style-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 주휴수당·4대보험 실수령액·퇴직금 3초 계산기</title>
+<meta name="description" content="2027 최저시급 10,700원으로 알바 월급과 휴게시간을 확인해요. 직장인 4대보험, 사업소득 2.2%와 3.3% 공제, 퇴직금도 계산해요.">
+<link rel="canonical" href="https://cacx097.github.io/paycheck/">
+<meta property="og:title" content="2027 주휴수당·4대보험 실수령액·퇴직금 3초 계산기">
+<meta property="og:description" content="2027 최저시급 10,700원으로 알바 월급과 휴게시간을 확인해요. 직장인 4대보험, 사업소득 2.2%와 3.3% 공제, 퇴직금도 계산해요.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="실무 계산실">
+<meta property="og:url" content="https://cacx097.github.io/paycheck/">
+<meta property="og:image" content="https://cacx097.github.io/tools/preview.png">
+<meta property="og:image:alt" content="급여 계산, 사진 인쇄, 견적서 단가 배분을 제공하는 실무 계산실">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2027 주휴수당·4대보험 실수령액·퇴직금 3초 계산기",
+  "description": "2027 최저시급 10,700원으로 알바 월급과 휴게시간을 확인해요. 직장인 4대보험, 사업소득 2.2%와 3.3% 공제, 퇴직금도 계산해요.",
+  "url": "https://cacx097.github.io/paycheck/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "KRW"
+  },
+  "inLanguage": "ko",
+  "hasPart": [
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "하루 8시간 일하면 몇 시간 머무나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "근로기준법 제54조에 따라 실근로 8시간에 휴게 1시간을 더하면 체류시간은 9시간이에요. 정확히 4시간 일하면 휴게는 원칙적으로 30분 이상이에요. 근로자가 쉬지 않겠다고 명시적으로 요청한 경우는 예외예요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "주 40시간 월급은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "주휴 8시간을 포함해 월 209시간으로 환산해요. 시급 10,700원이라면 세전 2,236,300원이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "5인 미만이면 주휴수당도 빠지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "주휴 요건을 충족하면 받을 수 있어요. 상시 5인 미만은 근로기준법 제56조의 가산분을 제외해요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../tools/desk.css">
+<link rel="stylesheet" href="../tools/print.css">
+</head>
+<body>
+<a class="skip" href="#projects">본문으로 이동</a>
+<nav><a href="../index.html">실무 계산실</a><a href="../index.html">전체 도구</a></nav>
+<main id="projects" tabindex="-1">
+<div class="intro">
+<div class="eyebrow">급여와 근로시간</div>
+<h1>2027 주휴수당·4대보험 실수령액·퇴직금 3초 계산기</h1>
+<p class="lead">2027 최저시급 10,700원으로 알바 월급과 휴게시간을 확인해요. 직장인 4대보험, 사업소득 2.2%와 3.3% 공제, 퇴직금도 계산해요.</p>
+</div>
+<form id="payform" class="workspace" novalidate>
+  <div class="result">
+    <div class="ticket" aria-live="polite">
+      <div class="line"><span id="netlabel">월 예상 실수령액</span><span id="share"></span></div>
+      <strong id="net"></strong>
+      <div class="meter"><i id="ratio"></i></div>
+      <div class="line"><span id="gross"></span><span id="deduct"></span></div>
+      <div id="benefits">
+        <div class="line"><span>한 주 주휴수당</span><b id="weekly"></b></div>
+        <div class="line"><span>한 주 법정 가산분</span><b id="bonus"></b></div>
+        <div class="line"><span>예상 퇴직금</span><b id="retire"></b></div>
+      </div>
+    </div>
+    <p id="warning" role="status"></p>
+    <div class="pair"><button type="button" id="text">텍스트 복사</button><button type="button" id="picture">이미지 복사</button></div>
+    <div id="feedback" role="status"></div>
+    <div id="fallback"></div>
+  </div>
+  <div class="editor">
+    <label>급여 방식<select id="mode"><option value="hourly">알바 시급 · 4대보험</option><option value="salary">직장인 월급 · 4대보험</option><option value="business">사업소득 · 2.2% 또는 3.3% 원천징수</option></select></label>
+    <label id="monthlyRow" hidden><span id="amountLabel">세전 월 총액 (원)</span><input id="monthly" type="number" min="1" max="99999999" required value="3000000"></label>
+    <div id="employee">
+      <div class="pair">
+        <label><span id="wageLabel">시급 (원)</span><input id="wage" type="number" min="1" max="1000000" required value="10700"></label>
+        <label>주 근무일<input id="days" type="number" min="1" max="6" value="5" required></label>
+      </div>
+      <label class="range">하루 실근로 <b id="hOut"></b><input type="range" id="hours" min="0.25" max="16" step="0.25" value="8"></label>
+      <div class="time"><div class="meter"><i id="workRatio"></i></div><div id="stay"></div><small id="contract"></small></div>
+      <details><summary>휴게시간과 가산수당</summary>
+        <label class="check" id="waiver" hidden><input type="checkbox" id="waiveFour">정확히 4시간 근무하며 근로자가 휴게를 쓰지 않겠다고 명시적으로 요청했어요.</label>
+        <label>실제 휴게 (분) <input type="number" id="actualBreak" placeholder="법정 최소 시간으로 계획" min="0" max="1440"></label>
+        <p>원칙적으로 실근로 4시간마다 휴게 30분을 더해 체류시간을 표시해요. 쉬지 못했다면 0을 입력하세요. 근로시간은 그대로 계산해요.</p>
+        <label>상시 근로자 수<select id="large"><option value="yes">5인 이상</option><option value="no">5인 미만</option></select></label>
+        <div class="pair"><label>주 야간 (시간)<input id="night" type="number" min="0" max="56" step="0.25" value="0" required></label>
+        <label>별도 휴일 (시간)<input id="holiday" type="number" min="0" max="16" step="0.25" value="0" required></label></div>
+        <p>야간은 밤 10시부터 오전 6시까지 일한 시간으로 휴일을 포함해요. 휴일은 매주 하루 추가로 일한 실근로시간이에요.</p>
+        <label class="check"><input id="attended" type="checkbox" checked>소정근로일 개근</label>
+      </details>
+      <details><summary>세금과 4대보험 공제액</summary>
+        <label>월 소득세와 지방세 합계 (원)<input id="withholding" type="number" min="0" max="99999999" value="0" required></label>
+        <p>명세서의 세액을 입력해 주세요. 0원이면 보험료만 빼요. 산재보험료는 사업주가 부담해요.</p>
+        <label class="check"><input id="pensionOn" type="checkbox" checked>국민연금 가입</label>
+        <label class="check"><input id="healthOn" type="checkbox" checked>건강보험과 장기요양 가입</label>
+        <label class="check"><input id="employmentOn" type="checkbox" checked>고용보험 가입</label>
+        <div id="cuts"></div>
+        <p>2027년 상반기 일반 직장가입자 예시예요. 국민연금은 기준소득월액 41만~659만 원의 5%예요. 건강보험은 3.595%예요. 장기요양은 건강보험료 x 0.9994 / 7.19, 고용보험은 1.0%를 적용해 10원 미만을 버려요. 가입 여부는 직접 선택해 주세요. 비과세와 건강보험 상하한은 반영하지 않아요.</p>
+      </details>
+      <details><summary>퇴직금과 근속기간</summary>
+        <label>입사일<input id="start" type="date" value="2026-01-01" required></label>
+        <label>퇴직일 (마지막 근무 다음 날)<input id="end" type="date" value="2027-01-01" required></label>
+        <label>퇴직 전 3개월 임금 합계 (원)<input id="lastThree" type="number" min="0" max="9999999999" placeholder="월 총액의 3배"></label>
+        <label>하루 통상임금 (원)<input id="ordinary" type="number" min="0" max="99999999" placeholder="시급 x 주 소정시간 / 5"></label>
+        <p id="term"></p><p>평균임금과 통상임금 중 큰 금액에 30일과 근속일수를 곱하고 365로 나눠요. 상여금과 연차수당 산입분은 합계에 포함해 주세요. 제외 기간이 없는 경우예요.</p>
+      </details>
+      <p>매주 같은 일정과 통상근로자 주 5일 기준이에요. 4주 평균 주 소정근로 15시간 이상에 개근하면 주휴를 반영해요. 퇴직금은 주 15시간 이상으로 1년 이상 계속 일한 경우에 계산해요.</p>
+      <p>하루 8시간 또는 주 40시간 초과분과 야간은 각 50%를 가산해요. 휴일은 8시간까지 50%, 그 이후 100%를 가산해요. 5인 미만은 법정 가산분만 제외해요. 월급에는 수당이 이미 포함된 것으로 봐요.</p>
+    </div>
+    <div id="independent" hidden>
+      <label>돈을 받은 때와 하는 일<select id="rate"><option value="22">2027년에 받은 일반 프리랜서 대가 · 2.2%</option><option value="33">2026년까지의 인적용역 또는 보험모집 등 · 3.3%</option><option value="medical">원천징수 대상 의료보건 용역 · 3.3%</option></select></label>
+      <p>2027년 1월 1일부터 지급하는 인적용역 사업소득은 2.2%를 떼요. 보험모집, 방문판매, 음료 배달과 법령에서 정한 의료보건 용역은 2027년에도 3.3%예요. 일을 마친 날이 아니라 돈을 받은 날로 골라 주세요. 소득세와 지방소득세는 각각 10원 미만을 버려요. 의료보건 용역은 한 번에 지급한 금액의 소득세가 1,000원 미만이면 두 세금을 떼지 않아요. 계속·반복해서 제공한 인적용역은 소액이라도 떼요.</p>
+      <p>독립적으로 일하고 받은 사업소득의 예상액이에요. 실제 근로자 여부는 계약과 근무 실태에 따라 달라요.</p>
+    </div>
+    <button type="reset">예시로 초기화</button>
+  </div>
+</form>
+<section><h2>자주 묻는 질문</h2>
+<details><summary>하루 8시간 일하면 몇 시간 머무나요?</summary><p>근로기준법 제54조에 따라 실근로 8시간에 휴게 1시간을 더하면 체류시간은 9시간이에요. 정확히 4시간 일하면 휴게는 원칙적으로 30분 이상이에요. 근로자가 쉬지 않겠다고 명시적으로 요청한 경우는 예외예요.</p></details>
+<details><summary>주 40시간 월급은 어떻게 계산하나요?</summary><p>주휴 8시간을 포함해 월 209시간으로 환산해요. 시급 10,700원이라면 세전 2,236,300원이에요.</p></details>
+<details><summary>5인 미만이면 주휴수당도 빠지나요?</summary><p>주휴 요건을 충족하면 받을 수 있어요. 상시 5인 미만은 근로기준법 제56조의 가산분을 제외해요.</p></details>
+</section>
+<section><h2>계산을 마치고 더 알아보기</h2>
+<p>토스에서 돈 상식을 풀거나 급여명세서 작성용 유료 키트를 살펴볼 수 있어요.</p>
+<div class="links">
+<a rel="noopener noreferrer" href="https://minion.toss.im/pGfjjg7j">토스에서 하루 3문제 돈 상식</a>
+<a rel="noopener noreferrer" href="https://ctee.kr/item/store/136211">크티 급여 키트</a>
+<a rel="noopener noreferrer" href="https://kmong.com/gig/978906">크몽 급여 키트</a>
+</div></section>
+
+</main>
+<footer><a href="../privacy.html">mail-watch 개인정보처리방침</a> · <a href="../odd-shop/privacy.html">게임 개인정보처리방침</a></footer>
+<script type="module">
+const MINIMUM = 10700
+const ten = n => Math.floor(n / 10) * 10
+const weeks = 365 / 84
+
+// Fixed repeating schedule, with a five-day full-time comparator.
+// Always calculate paid time from work. Breaks extend the planned attendance.
+/**
+ * @param {{mode:string, wage?:number, hours?:number, days?:number, night?:number,
+ * holiday?:number, large?:boolean, attended?:boolean, monthly?:number, withholding?:number,
+ * start?:string, end?:string, lastThree?:number|null, ordinary?:number|null,
+ * actualBreak?:number|null, waiveFour?:boolean, rate?:number, pensionOn?:boolean,
+ * healthOn?:boolean, employmentOn?:boolean, medical?:boolean}} input
+ */
+function pay({wage, hours, days, night, holiday, large, attended, mode, monthly,
+                     withholding=0, start, end, lastThree, ordinary, actualBreak, waiveFour, rate=22, medical=false,
+                     pensionOn=true, healthOn=true, employmentOn=true}) {
+  if ((mode === 'business' || mode === 'salary') &&
+      (!Number.isSafeInteger(monthly) || monthly < 1 || monthly > 99999999))
+    throw Error('월 총액은 1원부터 99,999,999원까지 입력해 주세요.')
+  if (mode === 'business') {
+    // Paid from 2027-01-01: 2.2%. Insurance, door-to-door, drink delivery and medical services stay at 3.3%.
+    if ((rate !== 22 && rate !== 33) || (medical && rate !== 33)) throw Error('원천징수 세율을 선택해 주세요.')
+    // Income tax and local tax are each cut below 10 won, as on the withholding receipt.
+    // 소득세법 제86조, 시행령 제149조의3. 계속·반복 인적용역은 소액부징수 예외.
+    const due = Math.floor(monthly * (rate / 11) / 1000) * 10
+    const income = medical && due < 1000 ? 0 : due
+    const local = ten(income / 10)
+    return {gross:monthly, net:monthly-income-local, cuts:{사업소득세:income, 지방소득세:local},
+      weeklyPay:0, premiumPay:0, period:{qualified:false, amount:0}}
+  }
+  const weekly = hours * days
+  const regular = Math.min(Math.min(hours, 8) * days, 40)
+  const extra = weekly - regular
+  const rest = hours === 4 && waiveFour === true ? 0 : Math.floor(hours / 4) * 30
+  const breakMinutes = actualBreak ?? rest
+  const stay = hours * 60 + breakMinutes
+  if (night > weekly + holiday) throw Error('야간 시간이 한 주 전체 근로시간보다 길어요.')
+  if (stay > 1440) throw Error('하루 체류시간은 24시간 이내로 입력해 주세요.')
+  const paidRest = attended && regular >= 15 ? regular / 5 : 0
+  const premium = large ?
+    (extra + night + Math.min(8, holiday)) / 2 + Math.max(0, holiday - 8) : 0
+  const baseHours = regular === 40 && paidRest === 8 ? 209 : (regular + paidRest) * weeks
+  const hourlyGross = Math.round((baseHours + (extra + holiday + premium) * weeks) * wage)
+  const gross = mode === 'hourly' ? hourlyGross : monthly
+  const pensionBase = Math.min(6590000, Math.max(410000, Math.floor(gross / 1000) * 1000))
+  const health = healthOn ? ten(gross * 3595 / 100000) : 0
+  const cuts = {
+    국민연금: pensionOn ? ten(pensionBase / 20) : 0, 건강보험: health,
+    장기요양: ten(health * 9994 / 71900), 고용보험: employmentOn ? ten(gross / 100) : 0,
+    산재보험: 0, '소득세와 지방세': withholding
+  }
+  const net = gross - Object.values(cuts).reduce((sum, n) => sum + n, 0)
+  if (net < 0) throw Error('월 급여보다 공제액이 커요. 세액과 가입 조건을 확인해 주세요.')
+  const period = retirement({start, end, lastThree: lastThree ?? gross * 3,
+    ordinary: ordinary ?? wage * regular / 5, eligible: regular >= 15})
+  return {gross, net, regular, extra, rest, breakMinutes, stay, cuts, period,
+    weeklyPay: Math.round(paidRest * wage), premiumPay: Math.round(premium * wage)}
+}
+
+function retirement({start, end, lastThree, ordinary, eligible}) {
+  const first = Date.parse(start), stop = Date.parse(end)
+  if (!(stop > first)) throw Error('퇴직일은 입사일 이후로 입력해 주세요.')
+  const anniversary = new Date(first)
+  anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1)
+  const three = new Date(stop)
+  const day = three.getUTCDate()
+  three.setUTCDate(1)
+  three.setUTCMonth(three.getUTCMonth() - 2, 0)
+  three.setUTCDate(Math.min(three.getUTCDate(), day))
+  const days = (stop - first) / 86400000
+  const windowDays = (stop - three.getTime()) / 86400000
+  const daily = Math.max(ordinary, lastThree / windowDays)
+  const qualified = eligible && stop >= anniversary.getTime()
+  return {days, windowDays, daily, qualified, amount: qualified ? Math.round(daily * 30 * days / 365) : 0}
+}
+
+const el = id => document.getElementById(id)
+const fieldById = id => {
+  const field = el(id)
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) throw Error(id)
+  return field
+}
+const put = (id, t) => { el(id).textContent = t }
+const won = n => n.toLocaleString('ko-KR') + '원'
+const time = m => [Math.floor(m/60) ? Math.floor(m/60)+'시간' : '', m%60 ? m%60+'분' : ''].join(' ').trim() || '0분'
+let lines = []
+function update() {
+  const mode = fieldById('mode').value
+  const business = mode === 'business'
+  el('employee').hidden = el('benefits').hidden = business
+  el('independent').hidden = !business
+  el('monthlyRow').hidden = mode === 'hourly'
+  el('waiver').hidden = Number(fieldById('hours').value) !== 4
+  const waiver = el('waiveFour')
+  if (el('waiver').hidden && waiver instanceof HTMLInputElement) waiver.checked = false
+  put('amountLabel', business ? '한 번에 받은 세전 금액 (원)' : '세전 월 총액 (원)')
+  put('wageLabel', mode === 'salary' ? '통상시급 (원)' : '시급 (원)')
+  put('feedback','')
+  el('fallback').replaceChildren()
+  const kind = fieldById('rate').value
+  const medical = kind === 'medical'
+  const rate = medical ? 33 : Number(kind)
+  /** @type {Parameters<typeof pay>[0]} */
+  const args = {mode, rate, medical, large: fieldById('large').value === 'yes'}
+  const form = el('payform')
+  for (const field of form.querySelectorAll('input')) {
+    if (field.closest('[hidden]')) continue
+    if (!field.validity.valid) throw Error(field.closest('label').textContent.trim() + ' 입력 범위를 확인해 주세요.')
+    args[field.id] = field.type === 'checkbox' ? field.checked : field.type === 'date' ? field.value :
+      field.value === '' ? null : field.valueAsNumber
+  }
+  const r = pay(args)
+  const alerts = []
+  put('netlabel', business ? medical && !r.cuts.사업소득세 ? '의료보건 · 원천징수 없음' : rate / 10 + '% 공제 후' : args.withholding ? '월 예상 실수령액' : '월 실수령 추정 · 소득세 입력 전')
+  put('net',won(r.net))
+  put('gross','세전 '+won(r.gross))
+  put('deduct','공제 '+won(r.gross-r.net))
+  const pct = (100*r.net/r.gross).toFixed(1)+'%'
+  put('share',pct)
+  el('ratio').style.width = pct
+  lines = [el('netlabel').textContent, won(r.net), el('gross').textContent, el('deduct').textContent]
+  if (business) {
+    const detail = '소득세 '+won(r.cuts.사업소득세)+' · 지방소득세 '+won(r.cuts.지방소득세)
+    alerts.push(detail)
+    lines.push(detail)
+  }
+  if (!business) {
+    put('weekly', won(r.weeklyPay))
+    put('bonus', won(r.premiumPay))
+    put('retire',won(r.period.amount))
+    put('hOut',time(args.hours*60))
+    put('stay','체류 '+time(r.stay)+' · 휴게 '+time(r.breakMinutes))
+    put('contract','주 소정 '+r.regular+'시간 · 연장 '+r.extra+'시간')
+    el('workRatio').style.width = 100*args.hours*60/r.stay+'%'
+    put('term','근속 '+r.period.days+'일 · 직전 '+r.period.windowDays+'일 기준 · 적용 일급 '+won(Math.round(r.period.daily)))
+    el('cuts').replaceChildren(...Object.entries(r.cuts).map(([key,val])=>{
+      const row = document.createElement('div')
+      row.className = 'line'
+      row.textContent = key
+      const b = document.createElement('b')
+      b.textContent = won(val)
+      row.append(b)
+      return row
+    }))
+    if (args.wage < MINIMUM) alerts.push('2027년 최저시급 10,700원보다 낮아요.')
+    if (r.breakMinutes < r.rest) alerts.push('법정 휴게 기준보다 '+(r.rest-r.breakMinutes)+'분 부족해요.')
+    if (r.regular < 15) alerts.push('주 소정근로가 15시간 미만이에요. 가입한 보험만 선택해 주세요.')
+    if (args.large && r.extra+args.holiday > 12) alerts.push('주 연장근로 한도를 확인해 주세요.')
+    lines.push('하루 실근로 '+time(args.hours*60)+' · 주 '+args.days+'일',el('stay').textContent,'주휴 '+won(r.weeklyPay)+' · 주 가산 '+won(r.premiumPay),'퇴직금 '+won(r.period.amount)+' · '+r.period.days+'일')
+  }
+  put('warning',alerts.join(' '))
+}
+function render() {
+  try {update()} catch (error) {
+    lines = []
+    for (const id of ['net','share','gross','deduct','weekly','bonus','retire','cuts','stay','contract','term','hOut']) put(id,'')
+    el('ratio').style.width = el('workRatio').style.width = '0%'
+    put('warning',error.message)
+  }
+  for (const id of ['text', 'picture']) el(id).toggleAttribute('disabled', !lines.length)
+}
+el('payform').oninput = render
+el('payform').onsubmit = e => e.preventDefault()
+el('payform').onreset = () => requestAnimationFrame(render)
+render()
+el('text').onclick = async () => {
+  const text = ['2027 급여 계산 예시',...lines].join('\n')
+  try {await navigator.clipboard.writeText(text); put('feedback','텍스트를 복사했어요.')}
+  catch {
+    const box = document.createElement('textarea')
+    box.readOnly = true
+    box.value = text
+    el('fallback').replaceChildren(box)
+    box.select()
+    put('feedback','선택한 내용을 직접 복사해 주세요.')
+  }
+}
+el('picture').onclick = async () => {
+  const c = document.createElement('canvas')
+  c.width = 1000
+  c.height = 220 + lines.length * 100
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#113e40'
+  ctx.fillRect(0,0,c.width,c.height)
+  ctx.fillStyle = '#9cf3cb'
+  ctx.font = 'bold 40px sans-serif'
+  ctx.fillText('2027   /   급여 계산 예시',66,90)
+  lines.forEach((line,i)=>{
+    ctx.fillStyle = i===1 ? '#aaf6c9' : '#ffffff'
+    ctx.font = 'bold '+(i===1?78:43)+'px sans-serif'
+    ctx.fillText(line,66,210+i*100,875)
+  })
+  const png = new Promise(resolve=>c.toBlob(resolve))
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png':png})])
+    put('feedback','급여 카드를 이미지로 복사했어요.')
+  } catch {
+    c.setAttribute('aria-label','급여 계산 결과')
+    const link = document.createElement('a')
+    link.href = c.toDataURL()
+    link.download = 'paycheck.png'
+    link.textContent = '급여 카드 저장'
+    el('fallback').replaceChildren(c,link)
+    put('feedback','복사가 제한된 환경이에요. 아래에서 급여 카드를 저장해 주세요.')
+  }
+}
+</script>
+</body>
+</html>

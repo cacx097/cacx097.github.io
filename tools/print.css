@@ -1,0 +1,23 @@
+#sheet {padding:12px;background:#dee7e3;margin-top:16px;border-radius:14px}
+#preview {max-height:355px;object-fit:contain}
+@media screen {#paper {display:none}}
+@media screen and (max-width:720px) {
+  #preview {max-height:190px}
+  body:has(#paper) .result,body:has(#rows) .result {display:contents}
+  body:has(#paper) .workspace,body:has(#rows) .workspace {gap:12px}
+  body:has(#paper) .editor,body:has(#rows) .editor {display:contents}
+  .editor>* {order:2}
+  .editor>label:first-child,.editor>.pair,.editor>label:nth-child(2),.editor>label:nth-child(3) {order:0;margin-bottom:0}
+  #rows,#sheet,#copy,#feedback {order:1}
+  #error:empty {display:none}
+}
+#fileStatus {margin-bottom:20px}
+#reset {margin-bottom:20px}
+.band {border-bottom:1px solid #b9cdc5;margin-bottom:12px}
+@media print {
+  #preview {display:none}
+  body:has(#paper) * {visibility:hidden}
+  #sheet:not([hidden]) #paper {visibility:visible;position:fixed;top:0;left:0;width:var(--pw);height:var(--ph);max-height:none;object-fit:fill}
+  body:has(#paper) :is(nav,footer,h1,section,.editor,.ticket,.pair,p,.eyebrow) {display:none}
+  body:has(#paper) :is(main,.workspace,.result,#sheet) {padding:0;margin:0;position:static;display:block}
+}

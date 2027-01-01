@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jHhrSRJMDSSszo99e6UU2SlaAeKs/a6NxcaLHgR+0ro=' 'sha256-YxFZty3lhRA7zo5M+3xmM3No8yUTMhrmUcLjSbCrLiI='; style-src 'sha256-9SZA84Ab1Xd7/h7xh26M8987IhM/Wl417BKzvDABik8='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jHhrSRJMDSSszo99e6UU2SlaAeKs/a6NxcaLHgR+0ro=' 'sha256-rM2Kl7+VqMepjQBdC+/R/Hy5MRiAfRw0c3qHQscoEm4='; style-src 'sha256-9SZA84Ab1Xd7/h7xh26M8987IhM/Wl417BKzvDABik8='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="시급과 근무 시간을 넣으면 2027년 1월 급여의 주휴수당과 4대보험을 계산하고 임금명세서를 미리 보는 체험 페이지입니다.">
 <link rel="icon" href="data:,">
@@ -192,7 +192,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
   </div>
 
   <footer>
-    <p>고용보험은 0.9%로 계산합니다. 2027년 1.0% 개정안은 2026년 12월 23일까지 공포를 확인하지 못했습니다. 소득세는 2026년 2월 27일 개정 간이세액표의 본인 1명 기준입니다.</p>
+    <p>3개월 이상 계속 근무한 가입자를 가정합니다. 2027년 근로자 고용보험료는 월 보수의 1.0%입니다. 고용보험료와 소득세, 지방소득세는 각각 10원 미만을 버립니다. 소득세는 2026년 2월 27일 개정 간이세액표의 본인 1명 기준입니다.</p>
     <p>국민연금과 건강보험은 이달 급여를 기준액으로 본 값이라 공단 고지서와 다를 수 있습니다. 휴게는 밤 10시 전에 쉰 것으로 봅니다.</p>
     <p>이 도구는 세무나 노무 대리, 법률 자문이 아니며 계산 결과는 참고 자료입니다. 이 페이지와 도구는 대부분 AI로 만들었습니다.</p>
     <p><a href="../solo-pack/index.html">다른 실무 키트 체험도 보기</a></p>
@@ -230,7 +230,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
   const weeklyRest = minutes => minutes < 900 ? 0 : Math.min(2400, minutes) / 5;
   const payForMinutes = (minutes, wage) => ceilWon(minutes * wage / 60);
 
-  // 시급제 직원의 2027년 1월 급여. 규칙은 PAYROLL-KIT v1.3.3 기준이며 이 체험에 필요한 만큼만 옮김
+  // 시급제 직원의 2027년 1월 급여. 규칙은 PAYROLL-KIT v1.3.4 기준이며 이 체험에 필요한 만큼만 옮김
   function calc(o) {
     if (!(o.wage > 0)) throw new RangeError('시급을 숫자로 적어 주세요');
     if (o.wage > MAX_WAGE) throw new RangeError(`이 체험은 시급 ${won(MAX_WAGE)}까지 계산합니다`);
@@ -280,7 +280,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:2px}
         const hi = cut('건강보험', floor10(gross * 3595 / 1e5), `보수월액 ${won(gross)}의 3.595%`);
         cut('장기요양보험', floor10(hi * 1390 / 1e4), `건강보험료 ${won(hi)}의 13.90%`);
       }
-      cut('고용보험', floor10(gross * 900 / 1e5), `월 보수 ${won(gross)}의 0.9%`);
+      cut('고용보험', floor10(gross / 100), `월 보수 ${won(gross)}의 1.0%`);
       const tax = cut('소득세', incomeTax(gross), '간이세액표, 공제대상 가족 1명');
       cut('지방소득세', floor10(tax / 10), '소득세의 10%');
     }

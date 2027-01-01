@@ -142,7 +142,7 @@ test('세무 거래 27건과 중복 지출의 두 처리 결과', () => {
 
 test('근무 예시와 결근 변경이 급여명세서에 반영된다', () => {
   const {text, click, store} = demo('payroll-demo/index.html')
-  assert.equal(text('.take b'), '1,056,470원')
+  assert.equal(text('.take b'), '1,055,290원')
   click('[data-pick=short]')
   assert.equal(text('#nums dd'), '0원')
   click('[data-pick=min]')
