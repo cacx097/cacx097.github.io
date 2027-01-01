@@ -1,0 +1,39 @@
+Which Overdue Invoice Should You Chase First?
+
+Two clients each owe you $500. One promised to pay on Friday and missed it. The other has a payment scheduled for next week, just as you agreed. Start with the missed promise, even if the second invoice is older.
+
+Check the balance before choosing a message
+
+Try moving just the due date on invoice #1042 in our free demo. In a test with $800 billed and $300 paid, setting the due date to tomorrow left a $500 balance and $0 overdue. Moving the due date to three days ago put the full $500 in the overdue box. At 14 and 30 days overdue, the amount stayed at $500.
+
+A second transfer changes the message. If another $200 clears, enter $500 under Paid so far. That field takes the total received. Entering just the latest $200 leaves $600 on screen, twice the $300 still owed.
+
+Use the dates below as reminders to check your records. Follow the terms and any later arrangements you agreed with the client. Each example starts with the original $500 balance.
+
+3 days late, and nobody has acknowledged the invoice
+
+Open the sent email. Check the attachment and due date against your records. For a bounced message, get the right billing address before resending.
+
+“Hi Sam, did invoice #1042 reach you? I’ve attached another copy showing the $800 total. We received $300, leaving $500 due. Could you confirm it’s with the right person?”
+
+At 14 days, accounts payable is waiting for a document
+
+Find the missing item in the last reply. Send it in the same thread so the person entering the bill can match it to the invoice.
+
+“Sam, I’ve added purchase order 72 to invoice #1042. Can you confirm which payment run will include the remaining $500?”
+
+Friday’s payment never arrived and the invoice is 30 days late
+
+Check your bank again. If the client says they sent the transfer, ask for a reference you can match before requesting another payment.
+
+“Sam, I still see $500 open on #1042 after Friday’s payment date. Could you send the transfer reference or let me know the revised payment date by Tuesday?”
+
+A disputed charge needs a different reply. Say the client questions $120 of the bill. Ask which line they mean and mark it for review. Keep the full $500 open while you check. A question about a charge doesn’t count as a $120 payment.
+
+Leave a note you can act on
+
+“#1042 | $500 open | Sam to send transfer reference by Tuesday | Check bank Wednesday before writing again.”
+
+Set that calendar reminder. If the balance clears first, cancel it. To try the same check, change Paid so far from 300 to 500 in the sample below, then to 800. The status changes to “Paid in full.”
+
+https://cacx097.github.io/en-pack/invoice-demo.html

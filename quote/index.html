@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-jUcccxdGih/ZTbqxaX5epHE81RFE9uekpBkNaHHs9M4=' 'sha256-IG1pJEggOP3LgyefADM2tWQjVFZqHq21zSYTmfw6Qmc='; img-src 'self'; style-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>견적서 단가 배분 계산기 | 부가세 1원 절사 오차 보정</title>
+<meta name="description" content="공급가액을 수량으로 나눈 몫과 나머지로 단가를 배분해요. 각 행의 세액을 합계에 맞추고 엑셀에 붙여 넣을 수 있어요.">
+<link rel="canonical" href="https://cacx097.github.io/quote/">
+<meta property="og:title" content="견적서 단가 배분 계산기 | 부가세 1원 절사 오차 보정">
+<meta property="og:description" content="공급가액을 수량으로 나눈 몫과 나머지로 단가를 배분해요. 각 행의 세액을 합계에 맞추고 엑셀에 붙여 넣을 수 있어요.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="실무 계산실">
+<meta property="og:url" content="https://cacx097.github.io/quote/">
+<meta property="og:image" content="https://cacx097.github.io/tools/preview.png">
+<meta property="og:image:alt" content="급여 계산, 사진 인쇄, 견적서 단가 배분을 제공하는 실무 계산실">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "견적서 단가 배분 계산기 | 부가세 1원 절사 오차 보정",
+  "description": "공급가액을 수량으로 나눈 몫과 나머지로 단가를 배분해요. 각 행의 세액을 합계에 맞추고 엑셀에 붙여 넣을 수 있어요.",
+  "url": "https://cacx097.github.io/quote/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "KRW"
+  },
+  "inLanguage": "ko",
+  "hasPart": [
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "100만 원을 7개로 어떻게 나누나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "142,858원 한 개와 142,857원 여섯 개로 나누면 합계가 정확히 100만 원이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "낱개마다 부가세를 버리면 왜 차이가 나나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "100만 원을 7개로 나눈 예시에서는 낱개마다 원 미만을 버리면 부가세 합계가 99,995원이에요. 다섯 개에 1원씩 더하면 100,000원과 일치해요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ERP가 계산한 세액과 1원 다르면 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "묶은 행마다 세액을 한 번만 계산하면 차이가 한 행의 1원으로 줄어요. 표시된 행의 세액을 직접 고치고, 고칠 수 없는 프로그램이면 거래처와 합계 세액을 먼저 맞춰 주세요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../tools/desk.css">
+<link rel="stylesheet" href="../tools/print.css">
+</head>
+<body>
+<a class="skip" href="#projects">본문으로 이동</a>
+<nav><a href="../index.html">실무 계산실</a><a href="../index.html">전체 도구</a></nav>
+<main id="projects" tabindex="-1">
+<div class="intro">
+<div class="eyebrow">견적과 정산</div>
+<h1>견적서 단가와 부가세 맞추기</h1>
+<p class="lead">공급가액을 수량으로 나눈 몫과 나머지로 단가를 배분해요. 각 행의 세액을 합계에 맞추고 엑셀에 붙여 넣을 수 있어요.</p>
+</div>
+<div class="workspace">
+<div class="result">
+  <div class="ticket" aria-live="polite"><span>부가세 포함 견적 총액</span><strong id="sum"></strong>
+    <div class="meter"><i id="ratio"></i></div><div id="split"></div><div id="tax"></div>
+  </div>
+  <p role="status" id="error"></p>
+  <div id="rows"></div>
+  <button id="copy">엑셀용 계산표 복사</button><div role="status" id="feedback"></div>
+</div>
+<div class="editor">
+  <label>공급가액 합계 (원)<input type="number" id="total" min="1" max="999999999999" value="1000000" required></label>
+  <label>수량 (개)<input type="number" id="count" min="1" max="1000000" value="7" required></label>
+  <label>수량 빠른 조절 (1~100개)<input type="range" min="1" max="100" value="7" id="quantity"></label>
+  <label>부가세를 계산하는 단위<select id="basis"><option value="line">행 합계 · 세금계산서나 ERP에 옮길 때</option><option value="unit">낱개 · 개당 세액이 필요할 때</option></select></label>
+  <h2>단가와 세액을 나누는 순서</h2>
+  <p id="explain"></p>
+  <p>단가가 같은 수량은 한 행으로 묶고 공급가액의 10%에서 원 미만을 한 번만 버려요. 합계 부가세와 차이가 나면 한 행에만 1원을 더해요.</p>
+  <p>낱개 기준은 한 개마다 원 미만을 버린 뒤 모자란 금액을 1원씩 더해요. 수량을 묶어 입력하면 프로그램이 다시 계산한 세액과 몇 원씩 다를 수 있어요.</p>
+  <p>일반 과세 10%를 가정한 견적용 계산이에요. 거래처의 세금계산서 발행 기준과 대조해 주세요.</p>
+</div></div>
+<section><h2>자주 묻는 질문</h2>
+<details><summary>100만 원을 7개로 어떻게 나누나요?</summary><p>142,858원 한 개와 142,857원 여섯 개로 나누면 합계가 정확히 100만 원이에요.</p></details>
+<details><summary>낱개마다 부가세를 버리면 왜 차이가 나나요?</summary><p>100만 원을 7개로 나눈 예시에서는 낱개마다 원 미만을 버리면 부가세 합계가 99,995원이에요. 다섯 개에 1원씩 더하면 100,000원과 일치해요.</p></details>
+<details><summary>ERP가 계산한 세액과 1원 다르면 어떻게 하나요?</summary><p>묶은 행마다 세액을 한 번만 계산하면 차이가 한 행의 1원으로 줄어요. 표시된 행의 세액을 직접 고치고, 고칠 수 없는 프로그램이면 거래처와 합계 세액을 먼저 맞춰 주세요.</p></details>
+</section>
+<section><h2>견적서를 문서로 만들 때</h2>
+<p>토스에서 돈 상식을 풀거나 견적서 작성용 유료 키트를 살펴볼 수 있어요.</p>
+<div class="links">
+<a rel="noopener noreferrer" href="https://minion.toss.im/pGfjjg7j">토스에서 하루 3문제 돈 상식</a>
+<a rel="noopener noreferrer" href="https://ctee.kr/item/store/136149">크티 견적 키트</a>
+<a rel="noopener noreferrer" href="https://kmong.com/gig/978073">크몽 견적 키트</a>
+</div></section>
+
+</main>
+<footer><a href="../privacy.html">mail-watch 개인정보처리방침</a> · <a href="../odd-shop/privacy.html">게임 개인정보처리방침</a></footer>
+<script type="module">
+function allocate(total, count) {
+  if (!Number.isSafeInteger(total) || !Number.isSafeInteger(count) || count < 1 || total < 1)
+    throw RangeError('공급가액과 수량은 양의 정수로 입력해 주세요.')
+  const quotient = Math.floor(total/count)
+  const remainder = total%count
+  const vat = Math.floor(total/10)
+  // At most two unit prices. Give the extra won to the largest fractional VAT first.
+  const bands = [[quotient+1,remainder],[quotient,count-remainder]].filter(([,n])=>n)
+  const drift = vat - bands.reduce((sum,[unit,n])=>sum+Math.floor(unit/10)*n,0)
+  let left = drift
+  const rows = []
+  for (const [unit,n] of bands.sort(([a],[b])=>b%10-a%10)) {
+    const adjusted = Math.min(left,n)
+    left -= adjusted
+    for (const [qty,add] of [[adjusted,1],[n-adjusted,0]]) {
+      if (qty) rows.push({qty,unit,tax:Math.floor(unit/10)+add,add})
+    }
+  }
+  return {quotient,remainder,vat,drift,rows}
+}
+
+// One tax amount per printed row, floor(unit*qty/10), the value an invoice program recalculates.
+// Two rows at most, so the gap to the total VAT is 0 or 1 won.
+function allocateLines(total, count) {
+  const {quotient,remainder,vat} = allocate(total,count)
+  const rows = [[quotient+1,remainder],[quotient,count-remainder]].filter(([,n])=>n)
+    .map(([unit,qty])=>({qty,unit,vat:Math.floor(unit*qty/10),add:0}))
+  const drift = vat - rows.reduce((sum,r)=>sum+r.vat,0)
+  if (drift) {
+    const row = rows.reduce((a,b)=>b.unit*b.qty%10>a.unit*a.qty%10?b:a)
+    row.vat += drift
+    row.add = drift
+  }
+  return {quotient,remainder,vat,drift,rows}
+}
+
+const px = mm => Math.round(mm*300/25.4)
+function layout(w,h,pw,ph,gap,margin,scale) {
+  if (![w,h,pw,ph,scale].every(x=>Number.isFinite(x)&&x>0) ||
+      ![gap,margin].every(x=>Number.isFinite(x)&&x>=0)) throw RangeError('치수를 확인해 주세요.')
+  const width = w*scale/100, height = h*scale/100
+  const cols = Math.max(0,Math.floor((pw-2*margin+gap)/(width+gap)+1e-9))
+  const rows = Math.max(0,Math.floor((ph-2*margin+gap)/(height+gap)+1e-9))
+  const left = (pw-cols*width-(cols-1)*gap)/2
+  const top = (ph-rows*height-(rows-1)*gap)/2
+  return {width,height,cols,rows,left,top,count:cols*rows}
+}
+
+const el = id => document.getElementById(id)
+const won = n => n.toLocaleString('ko-KR')+'원'
+let sheet
+function render() {
+  el('feedback').replaceChildren()
+  el('rows').replaceChildren()
+  el('copy').disabled = true
+  for(const id of ['sum','split','tax','explain','error']) el(id).textContent=''
+  el('ratio').style.width='0%'
+  if(!el('total').validity.valid || !el('count').validity.valid) {
+    el('error').textContent='공급가액은 1조 원 미만, 수량은 100만 개 이내의 양의 정수로 입력해 주세요.'
+    return
+  }
+  const total=el('total').valueAsNumber, n=el('count').valueAsNumber
+  el('quantity').value=n
+  const byLine=el('basis').value==='line'
+  const {rows,vat,quotient,remainder,drift}=(byLine?allocateLines:allocate)(total,n)
+  el('sum').textContent=won(total+vat)
+  el('ratio').style.width=(100*remainder/n)+'%'
+  el('split').textContent=(remainder ? won(quotient+1)+' x '+remainder+'개 · ' : '')+won(quotient)+' x '+(n-remainder)+'개'
+  el('tax').textContent='부가세 '+won(vat)+' · 절사 차액 '+won(drift)+' 보정'
+  el('explain').textContent='QUOTIENT로 구한 기본 단가는 '+won(quotient)+'이에요. MOD로 남은 '+won(remainder)+'을 '+remainder+'개에 1원씩 배분해요.'
+  if(total<n) el('error').textContent='수량이 공급가액보다 커서 단가가 0원인 행이 있어요.'
+  const table = [byLine ? ['수량','개당 단가','공급가액','부가세','합계','다시 계산한 세액과 차이'] :
+    ['수량','개당 단가','개당 부가세','공급가액','부가세','합계','다시 계산한 세액과 차이']]
+  const breakdown=document.createElement('table')
+  const header=breakdown.createTHead().insertRow()
+  for (const label of ['단가와 수량',byLine?'행 부가세':'개당 세액','합계']) {
+    const cell=document.createElement('th')
+    cell.scope='col'
+    cell.textContent=label
+    header.append(cell)
+  }
+  const body=breakdown.createTBody()
+  for (const {qty,unit,tax,vat:lineVat,add} of rows) {
+    const supply=unit*qty, vat=byLine?lineVat:tax*qty, program=Math.floor(supply/10), gap=vat-program
+    const row=body.insertRow()
+    row.insertCell().textContent=won(unit)+' x '+qty.toLocaleString('ko-KR')+'개'
+    row.insertCell().textContent=won(byLine?vat:tax)+(add?' (1원 보정)':'')
+    row.insertCell().textContent=won(supply+vat)
+    if(gap) {
+      const note=body.insertRow().insertCell()
+      note.colSpan=3
+      note.textContent=won(program)+(gap>0?' + ':' - ')+won(Math.abs(gap))+' = '+won(vat)+' (조정 후 행 부가세)'
+    }
+    table.push(byLine ? [qty,unit,supply,vat,supply+vat,gap] : [qty,unit,tax,supply,vat,supply+vat,gap])
+  }
+  el('rows').append(breakdown)
+  sheet=table.map(row=>row.join('\t')).join('\n')
+  el('copy').disabled=false
+}
+el('quantity').oninput=()=>{el('count').value=el('quantity').value}
+document.addEventListener('input',render)
+el('copy').onclick=async()=>{
+  try {await navigator.clipboard.writeText(sheet); el('feedback').textContent='계산표를 복사했어요.'}
+  catch {const area=document.createElement('textarea');area.readOnly=true;area.value=sheet;el('feedback').replaceChildren(area);area.select()}
+}
+render()
+</script>
+</body>
+</html>

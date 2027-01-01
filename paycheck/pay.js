@@ -46,7 +46,8 @@ export function pay({wage, hours, days, night, holiday, large, attended, mode, m
   const health = healthOn ? ten(gross * 3595 / 100000) : 0
   const cuts = {
     국민연금: pensionOn ? ten(pensionBase / 20) : 0, 건강보험: health,
-    장기요양: ten(health * 9994 / 71900), 고용보험: employmentOn ? ten(gross / 100) : 0,
+    // 노인장기요양보험법 제9조. 0.9994 / 7.19를 소수점 넷째 자리로 먼저 반올림한다.
+    장기요양: ten(health * 139 / 1000), 고용보험: employmentOn ? ten(gross / 100) : 0,
     산재보험: 0, '소득세와 지방세': withholding
   }
   const net = gross - Object.values(cuts).reduce((sum, n) => sum + n, 0)

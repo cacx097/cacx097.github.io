@@ -4,14 +4,46 @@ import { execFileSync } from 'node:child_process'
 import { userInfo } from 'node:os'
 import { read } from './dom.mjs'
 
+// A decimal escape followed by a word boundary looks like a hidden directory.
+// Recognize only the complete assertion in the payroll test patch.
+const payrollDiff = 'diff --git a/_tests/paycheck-statutory.test.mjs b/_tests/paycheck-statutory.test.mjs'
+const literal = '/0\\.9%|0\\.' + '009\\b/'
+const assertion = '    assert.doesNotMatch(page, ' + literal + ')'
+const pathPattern = /(?:\b[a-z]:[\\/]|\/(?:home|Users)\/|[\\/]\.\w+\d+[\\/]|\.t\d+\b|\bproject-\d+\b)/i
+
+function hasLocalPath(log) {
+  let payroll = false
+  for (const line of log.split(/\r?\n/)) {
+    if (/^(diff --git |commit )/.test(line)) payroll = line === payrollDiff
+    const known = payroll && /^[+ -]/.test(line) && line.startsWith(assertion, 1)
+    if (pathPattern.test(known ? line.replace(literal, '') : line)) return true
+  }
+  return false
+}
+
+test('급여 시험의 정규식만 구분하고 같은 줄과 다른 파일의 경로는 검출한다', () => {
+  const patch = payrollDiff + '\n+' + assertion
+  assert.equal(hasLocalPath(patch), false)
+  assert.equal(hasLocalPath(patch + ' // decimal check'), false)
+  assert.equal(hasLocalPath(payrollDiff + '\n+const dir = "' + literal + '"'), true)
+  assert.equal(hasLocalPath('+' + assertion), true)
+  assert.equal(hasLocalPath(patch + '\ndiff --git a/app b/app\n+' + assertion), true)
+  for (const path of ['Z:' + '\\work', 'D:' + '/docs', '/' + 'home/dev', '/' + 'Users/dev',
+                      '\\' + '.009' + '\\build', '/.' + 'data21/file']) {
+    assert.ok(hasLocalPath(patch + ' // ' + path))
+    assert.ok(hasLocalPath(patch + '\n+' + path))
+    assert.ok(hasLocalPath(path + '\n' + patch))
+  }
+})
+
 test('공개할 커밋의 설명과 전체 패치에 개인 경로나 운영 기록이 없다', () => {
   const git = (...args) => execFileSync('git', args, {encoding:'utf8', maxBuffer:32 * 1024 * 1024})
   const range = 'origin/main..HEAD'
   const revisions = git('rev-list', range).trim() ? [range] : ['-1', 'HEAD']
   const log = git('log', '--no-color', '--format=fuller', '-p', ...revisions)
   assert.match(log, /^diff --git /m)
+  assert.equal(hasLocalPath(log), false, '공개 변경 기록에 개인 경로가 있습니다.')
   const patterns = [
-    /(?:\b[a-z]:[\\/]|\/(?:home|Users)\/|[\\/]\.\w+\d+[\\/]|\.t\d+\b|\bproject-\d+\b)/i,
     /\b[\w-]+\.jsonl\b|[\w-]+[-_]ops[\\/]data|[\w-]+[-_]briefs[\\/]|docs[\\/](?:reports|internal)[\\/]/i,
     /판매\s*(?:원장|중지)|운영\s*계기판|일일\s*보고|listing[_]url|\bpaus[e]d\b/i,
   ]

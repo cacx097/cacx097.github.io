@@ -1,0 +1,37 @@
+From Quote to Cash in Three Free Freelance Calculators
+
+A photographer invoices $1,720. By Friday, $1,200 has cleared. Counting the whole invoice as cash would raise the photographer’s planned reserve by $104. You can catch the slip with one line in your books.
+
+Start with the two extra photos
+
+The client approved $1,480 for twelve edited photos, then asked for two more on a second backdrop. In our Change-Order demo, enter 1480 for the original fee. Set Hours to 2.5, Rate to 96 and Extra days to 1. The preview adds $240 and one business day. Save the client’s written approval under the job reference PHOTO-12.
+
+At delivery, put the original shoot and the two extras on the same invoice. Keep PHOTO-12 beside the invoice number in your own records. The demos run separately, so you’ll carry the figures across by hand.
+
+Match Friday’s deposit to the job
+
+Enter 1720 under Invoice total and 1200 under Paid so far in the invoice demo. It shows $520 due. Before closing the file, check that the bank reference belongs to this job and that the two amounts add back to the approved fee.
+
+Here’s the line to keep with the bank entry.
+
+PHOTO-12 | Approved $1,720 | Billed $1,720 | Cleared $1,200 | Open $520
+
+Put only the cleared amount into the quarter
+
+Suppose you had already collected $2,680 this quarter and paid $380 in costs. The studio and equipment for PHOTO-12 cost another $320, also paid. Your hours for the entire quarter, including this shoot, come to 80.
+
+In the Tax & Profit demo, enter 3880 in Payments and 700 in Costs. Use 80 hours, a sample reserve rate of 20% and $550 already set aside. The demo shows $3,180 after costs. The reserve target is $636, leaving $86 to set aside.
+
+To see what happens if you count the full invoice, change just one field. In our test, setting Payments to 4400 raised the amount still to set aside from $86 to $190. The $104 difference is exactly 20% of the unpaid $520. Put Payments back to 3880 before using Friday’s figures.
+
+When the last $520 clears
+
+Say the balance arrives in the same quarter and nothing else changes. Enter 4400 in Payments. If you moved the $86 on Friday, update Already set aside to 636. With a target of $740, you have another $104 to move. That earlier $190 included the $86 you’ve already transferred.
+
+Use your own planning rate. This exercise tracks cash for a budget and doesn’t calculate tax owed.
+
+You can run the whole example free. Buying the three offline desks separately costs $57 at $19 each. The $39 Solo Business OS Bundle includes invoicing, tax planning and two Pro kits. Adding the separate $19 Change-Order Desk brings that option to $58. The extra dollar buys you the pricing and launch kits. All prices are in USD.
+
+Open the three demos on our Freelance Desks page.
+
+https://cacx097.github.io/en-pack/

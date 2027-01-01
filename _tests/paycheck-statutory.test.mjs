@@ -28,3 +28,18 @@ test('월 보수와 의료보건 소액부징수의 바로 전후를 비교한�
     assert.equal(pay({mode:'business',rate:33,monthly,medical}).net,net)
   }
 })
+
+test('건강보험료에 장기요양 비율을 반올림해 적용한 뒤 10원 미만을 버린다', () => {
+  const args = {mode:'salary',monthly:2884000,hours:8,days:5,wage:10700,night:0,holiday:0,
+    attended:true,start:'2026-01-01',end:'2027-01-01'}
+  const {cuts} = pay(args)
+  assert.deepEqual([cuts.건강보험, cuts.장기요양], [103670, 14410])
+  assert.equal(pay({...args,healthOn:false}).cuts.장기요양,0)
+})
+
+test('사업소득세와 지방소득세의 10원 경계는 별도로 계산한다', () => {
+  for (const [monthly, income, local] of [[499,0,0],[500,10,0],[4999,90,0],[5000,100,10],[100499,2000,200]]) {
+    const {cuts,net} = pay({mode:'business',monthly})
+    assert.deepEqual([cuts.사업소득세,cuts.지방소득세,net],[income,local,monthly-income-local])
+  }
+})

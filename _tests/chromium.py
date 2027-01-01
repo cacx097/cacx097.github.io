@@ -423,7 +423,11 @@ def exercise(page, name):
         el('[data-answer=apart]').click()
         assert el('#nums dd').first.inner_text() == '2,223,300원'
     elif name == 'payroll':
-        assert el('.take b').inner_text() == '1,056,470원'
+        # 2027년 1월 예시. 총액과 보험료부터 고정해 다른 공제의 오류가 상쇄되지 않게 한다.
+        assert el('#slip tr.sum td').all_inner_texts() == ['1,177,000', '121,710']
+        assert el('#slip tr').filter(has_text='고용보험').locator('td').all_inner_texts() == [
+            '11,770', '월 보수 1,177,000원의 1.0%']
+        assert el('.take b').inner_text() == '1,055,290원'
         el('[data-pick=short]').click()
         assert el('#nums dd').first.inner_text() == '0원'
         inspect(page, name + ' 단시간')
@@ -639,7 +643,8 @@ def offline(browser, width):
 def local(route):
     # 공개 서버로 전송하지 않고, 같은 경로의 작업 사본으로 응답한다.
     url = route.request.url
-    path = (ROOT / urlparse(url).path.lstrip('/')).resolve()
+    resource = urlparse(url).path
+    path = (ROOT / ('index.html' if resource == '/' else resource.lstrip('/'))).resolve()
     if not url.startswith(ORIGIN + '/') or ROOT not in path.parents:
         errors.append(('외부 요청', url))
         route.abort()
@@ -750,11 +755,14 @@ def embedded(browser, width, mode):
 
 def g4(*, preserve=()):
     env = dict(os.environ, PYTHONPATH=str(ROOT.parent / 'global-writing-guard'))
-    quotes = [arg for text in preserve for arg in ('--preserve', text)]
+    assert samples
+    for quote in preserve:
+        assert quote and any(quote in text for text in samples), quote
     failures = []
     with TemporaryDirectory(dir=ROOT / '_tests') as tmp:
         path = Path(tmp) / 'screen.txt'
         for text, name in samples.items():
+            quotes = [arg for quote in preserve if quote in text for arg in ('--preserve', quote)]
             path.write_text(text, encoding='utf-8')
             result = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-m', 'gwg', 'check', str(path),
                                      '--mode', 'public', '--platform', 'generic', '--no-record', *quotes],

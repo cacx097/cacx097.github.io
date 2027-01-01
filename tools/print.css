@@ -13,7 +13,11 @@
 }
 #fileStatus {margin-bottom:20px}
 #reset {margin-bottom:20px}
-.band {border-bottom:1px solid #b9cdc5;margin-bottom:12px}
+#rows table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(13px,3.6vw,15px);margin:12px 0}
+#rows th,#rows td {padding:6px 3px;text-align:right;vertical-align:top}
+#rows th {border-bottom:1px solid #b9cdc5}
+#rows :is(th,td):first-child {text-align:left}
+#rows td[colspan] {color:#516561;border-bottom:1px solid #b9cdc5;padding-top:0}
 @media print {
   #preview {display:none}
   body:has(#paper) * {visibility:hidden}

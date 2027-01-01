@@ -1,0 +1,22 @@
+How to Record a Partial Client Payment Without Losing the Remaining Balance
+
+When a $550 deposit clears against a $1,850 invoice, keep the invoice total at $1,850. Record the $550 as a payment against that invoice. The balance is now $1,300, and the client can still match the payment to the bill they received.
+
+Keep one invoice and a row for every payment
+
+Suppose invoice 2077 covers a set of product illustrations. The client pays a deposit, then sends a second transfer when you deliver the files. In this example, both payments apply to the same invoice. Keep the invoice number and original total on the invoice record. In your payment log, give each transfer its own row with the invoice number, the date it cleared, the amount applied and the bank reference.
+
+| Entry | Date cleared | Amount received | Paid so far | Balance due |
+| --- | --- | --- | --- | --- |
+| Invoice issued |  | $0 | $0 | $1,850 |
+| Deposit | June 6 | $550 | $550 | $1,300 |
+| Delivery payment | June 13 | $720 | $1,270 | $580 |
+
+After the second payment, check that the $1,270 received plus the $580 still due equals the original $1,850. Leave the final $580 out of the payment log until it clears. If clients pay through a processor, check the transaction breakdown before treating a smaller bank deposit as a short payment. A fee withheld by the processor can account for the difference.
+
+For a receipt or balance update, use the same invoice number and show the amount just received, the total paid so far and the balance due. Keep the dated rows in your records so you can answer which payment arrived when.
+
+This example is for payment tracking and does not provide legal or accounting advice.
+
+Enter 1850 under Invoice total and 1270 under Paid so far in the free Invoice to Paid Desk demo. It shows the $580 balance. Use your own payment log for the dated entries.
+https://cacx097.github.io/en-pack/invoice-demo.html

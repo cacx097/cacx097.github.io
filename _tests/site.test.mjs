@@ -30,6 +30,18 @@ const enProducts = {
 }
 const enDemos = Object.keys(enProducts)
 const enKits = [enHub, ...enDemos]
+const guideHub = 'en-pack/guides/index.html'
+// 글마다 체험판 한 곳과 상품 한 곳만 연결한다.
+const guideLinks = {
+  'en-pack/guides/change-request-before-free-work.html': ['change-order-demo.html', 'client-scope-change-order-desk'],
+  'en-pack/guides/real-hourly-rate-after-revisions.html': ['change-order-demo.html', 'client-scope-change-order-desk'],
+  'en-pack/guides/overdue-invoice-triage-order.html': ['invoice-demo.html', 'invoice-to-paid-desk'],
+  'en-pack/guides/partial-invoice-payment-record.html': ['invoice-demo.html', 'invoice-to-paid-desk'],
+  'en-pack/guides/revenue-expenses-tax-reserve-split.html': ['tax-profit-demo.html', 'freelance-tax-profit-desk'],
+  'en-pack/guides/three-tools-one-freelance-workflow.html': ['index.html', 'solo-business-os-bundle'],
+}
+const guides = Object.keys(guideLinks)
+const guidePages = [guideHub, ...guides]
 const products = {
   'bill-demo': [136120, 136128],
   'bookkeep-demo': [136233],
@@ -41,11 +53,28 @@ const products = {
 const demos = Object.keys(products).map(dir => dir + '/index.html')
 const orbit = 'facet-orbit/index.html'
 const games = ['odd-shop', 'ipo-ant-tycoon', 'moving-block-puzzle', 'stardust-bakery', 'facet-orbit'].map(dir => dir + '/index.html')
-const collections = ['index.html', 'reel/index.html', hub, enHub]
+const collections = ['index.html', 'reel/index.html', hub, enHub, guideHub]
 const policies = ['privacy.html', 'odd-shop/privacy.html']
-const inventory = [...collections, ...policies, ...games, ...demos, ...enDemos]
-const isKit = file => file === hub || demos.includes(file) || enKits.includes(file)
-const language = file => file === 'reel/index.html' || enKits.includes(file) ? 'en' : 'ko'
+const tools = ['paycheck/index.html','quote/index.html','photo/index.html']
+const inventory = [...collections, ...policies, ...games, ...demos, ...enDemos, ...guides, ...tools]
+
+test('실무 계산실의 질문과 무료 도구가 화면과 일치한다', () => {
+  for (const file of ['index.html', ...tools]) {
+    const page = pages[file]
+    const faq = page.schema[0].hasPart.find(p => p['@type'] === 'FAQPage')
+    assert.ok(faq.mainEntity.length >= 2)
+    for (const q of faq.mainEntity) {
+      assert.ok(page.text.includes(q.name))
+      assert.ok(page.text.includes(q.acceptedAnswer.text))
+    }
+    const outbound = tags(page,'a').map(a=>a.href).filter(h=>h.startsWith('https://'))
+    assert.deepEqual(outbound.sort(), storeLinks(file).sort())
+  }
+  assert.deepEqual(pages['index.html'].schema[0].hasPart.filter(p=>p['@type']==='WebApplication').map(p=>p.url).sort(),
+    tools.map(file=>base+pathOf(file)).sort())
+})
+const isKit = file => file === hub || demos.includes(file) || enKits.includes(file) || guidePages.includes(file)
+const language = file => file === 'reel/index.html' || enKits.includes(file) || guidePages.includes(file) ? 'en' : 'ko'
 
 test('공개 문서 전체의 언어, 제목, 확대, 대표 주소, 공유 정보, 구조화 데이터와 사이트맵', () => {
   assert.deepEqual(Object.keys(pages).sort(), inventory.toSorted())
@@ -66,7 +95,7 @@ test('공개 문서 전체의 언어, 제목, 확대, 대표 주소, 공유 정�
     assert.deepEqual(meta(page, 'og:description'), meta(page, 'description'))
     assert.deepEqual(meta(page, 'og:title'), [page.title])
     assert.deepEqual(meta(page, 'og:url'), [url])
-    assert.deepEqual(meta(page, 'og:type'), ['website'])
+    assert.deepEqual(meta(page, 'og:type'), [guides.includes(file) ? 'article' : 'website'])
     assert.equal(page.schema.length, 1)
     const [data] = page.schema
     assert.equal(data['@context'], 'https://schema.org')
@@ -75,7 +104,7 @@ test('공개 문서 전체의 언어, 제목, 확대, 대표 주소, 공유 정�
     assert.equal(data.description, meta(page, 'description')[0])
     assert.deepEqual(data.inLanguage, file === 'ipo-ant-tycoon/index.html' ? ['ko', 'en'] : language(file))
     assert.equal(data['@type'], collections.includes(file) ? 'CollectionPage' : policies.includes(file) ? 'WebPage' :
-      games.includes(file) ? 'VideoGame' : 'WebApplication', file)
+      guides.includes(file) ? 'Article' : games.includes(file) ? 'VideoGame' : 'WebApplication', file)
     if (file.endsWith('index.html')) {
       assert.equal(meta(page, 'og:image').length, 1, file)
       assert.ok(meta(page, 'og:image:alt')[0], file)
@@ -228,6 +257,10 @@ function checkLink(href, source) {
 }
 
 function storeLinks(file) {
+  if (file === 'index.html' || tools.includes(file)) {
+    return ['https://minion.toss.im/pGfjjg7j', ...storeLinks(file === 'paycheck/index.html' ? 'payroll-demo/index.html' : 'quote-demo/index.html')]
+  }
+  if (guidePages.includes(file)) return file === guideHub ? [] : ['https://cacx.gumroad.com/l/' + guideLinks[file][1]]
   if (enKits.includes(file)) {
     const slugs = file === enHub ? [...Object.values(enProducts), 'solo-business-os-bundle', 'freelance-pricing-retainer-os', 'solo-maker-launch-os'] : [enProducts[file]]
     return slugs.map(s => 'https://cacx.gumroad.com/l/' + s)
@@ -279,6 +312,39 @@ test('영문 체험 3종과 실제 판매 중인 상품만 연결하고 입력�
     assert.throws(() => checkHref(file, 'a', { href: storeLinks(file)[0] + '?x=1', rel: 'noopener noreferrer' }))
     assert.throws(() => checkHref(file, 'a', { href: storeLinks(file)[0], rel: 'noopener' }))
   }
+})
+
+test('영문 안내 6편은 심사한 원고 그대로이며 체험판과 상품으로 이어진다', () => {
+  const built = python(['_tests/guides.py', '--check'])
+  assert.equal(built.status, 0, built.stderr)
+  assert.ok(tags(pages[enHub], 'a').some(a => a.href === 'guides/index.html'))
+  const flat = s => s.replace(/\s+/g, ' ').trim()
+  const inbound = {}
+  for (const file of guidePages) {
+    const page = pages[file]
+    const links = tags(page, 'a').map(a => a.href)
+    const others = guides.filter(f => f !== file && links.includes(posix.basename(f)))
+    assert.equal(others.length, file === guideHub ? guides.length : 3, file)
+    for (const other of others) inbound[other] = (inbound[other] ?? 0) + 1
+    assert.deepEqual(links.filter(h => h.startsWith('https:')), storeLinks(file))
+    assert.doesNotMatch(read(file), /[가-힣ㄱ-ㅎㅏ-ㅣ]|[—–•]|\*\*|<(?:form|iframe|input)\b/)
+    assert.match(page.css, /:focus-visible\s*\{outline:3px/)
+    assert.doesNotMatch(page.css, /overflow-x\s*:\s*hidden|100vw/i)
+    if (file === guideHub) {
+      assert.deepEqual(page.schema[0].hasPart.map(p => p.url), guides.map(f => base + f))
+      continue
+    }
+    assert.ok(links.includes('../' + guideLinks[file][0]), file)
+    assert.equal(page.schema[0].headline, page.title)
+    const shown = flat(page.text.join(' '))
+    const source = read('_tests/guides/' + posix.basename(file, '.html') + '.txt').trim().split(/\r?\n/)
+    assert.equal(source.pop(), base + 'en-pack/' + guideLinks[file][0].replace('index.html', ''))
+    for (const line of source) {
+      const cells = line.startsWith('| ') ? line.split('|') : [line]
+      for (const cell of cells) if (!/^[\s-]*$/.test(cell)) assert.ok(shown.includes(flat(cell)), file + ': ' + cell)
+    }
+  }
+  for (const file of guides) assert.ok(inbound[file] >= 3, file)
 })
 
 test('영문 4개 페이지의 공용 OG PNG, 좁은 화면 스타일 및 상품 구성', () => {
@@ -495,7 +561,10 @@ for (const [name, page] of Object.entries(pages)) {
         assert.doesNotMatch(text.join('\n'), /[—–•]|\*\*/)
       }
       writeFileSync(file, text.join('\n'))
-      const result = python(['-m', 'gwg', 'check', file, '--mode', 'public', '--platform', 'generic', '--no-record'])
+      // 심사한 계산표의 식 세 칸만 원문 그대로 둔다. 다른 반복 표현은 계속 걸러낸다.
+      const sums = name === 'en-pack/guides/revenue-expenses-tax-reserve-split.html'
+        ? ['$7,800 less $1,550', '$1,375 less $525', '$6,250 less $1,375'].flatMap(s => ['--preserve', s]) : []
+      const result = python(['-m', 'gwg', 'check', file, '--mode', 'public', '--platform', 'generic', '--no-record', ...sums])
       assert.ok(result.stdout, result.stderr)
       const report = JSON.parse(result.stdout)
       const issues = [report.hard_hits, report.must_check, report.ai_tell_warnings, report.time_warnings].flat()
@@ -656,7 +725,7 @@ for (const [file, page] of Object.entries(pages)) {
       assert.deepEqual(directives['img-src'], ['data:'])
       assert.ok(!csp.includes("'self'"))
       assert.deepEqual(tags(page, 'link').map(l => l.rel).sort(), ['canonical', 'icon'])
-      assert.equal(tags(page, 'script').filter(s => s.type !== 'application/ld+json').length, file === hub ? 0 : 1)
+      assert.equal(tags(page, 'script').filter(s => s.type !== 'application/ld+json').length, file === hub || guidePages.includes(file) ? 0 : 1)
     }
     assert.equal(expected.length, (csp.match(/sha256-/g) ?? []).length)
   })

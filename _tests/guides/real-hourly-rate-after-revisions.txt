@@ -1,0 +1,25 @@
+Your Real Hourly Rate After Three "Quick" Revisions
+
+A $1,200 fixed-price job looks like $60 an hour when you budget 20 hours. Add three unpaid revision rounds at four hours each and the same project pays $37.50 an hour. The fee stays at $1,200. Twelve extra hours go into the denominator.
+
+The rate after each round
+
+| Work completed | Total hours | Project fee | Effective hourly rate |
+| --- | --- | --- | --- |
+| Original scope | 20 | $1,200 | $60.00/hr |
+| First extra round | 24 | $1,200 | $50.00/hr |
+| Second extra round | 28 | $1,200 | $42.86/hr |
+| Third extra round | 32 | $1,200 | $37.50/hr |
+
+Divide the project fee by the hours worked. Include time spent reading feedback, meeting with the client, making edits, and checking the final files. Count time from the original scope once. These rates show gross project revenue per hour, before expenses and taxes.
+
+Pick the hour at which you’ll quote again
+
+Suppose your minimum for this job is $50 an hour. Divide $1,200 by $50 to get a 24-hour ceiling. The first extra round uses all four hours of headroom. At that point, another unpaid round takes you below your own minimum. A 32-hour project needs a $1,600 fee to average $50 per hour. That’s $400 above the original fee.
+
+Write the rule into the proposal before the work starts. Define a round as one combined set of comments on the agreed deliverable and say how many rounds the fee covers. Ask the client to collect feedback from everyone before sending it. When those rounds are used up, check what the new request adds and send a written quote covering the extra work, fee, and delivery date. Follow your agreement for approval before starting.
+
+Log the time even when you do an extra task as a favor. The next estimate should reflect how long the work took.
+
+When you need to quote a further round, enter the extra hours and your rate in our free change request demo to see the added fee and revised project total.
+https://cacx097.github.io/en-pack/change-order-demo.html

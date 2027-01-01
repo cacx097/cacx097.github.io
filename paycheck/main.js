@@ -36,7 +36,7 @@ function update() {
   }
   const r = pay(args)
   const alerts = []
-  put('netlabel', business ? medical && !r.cuts.사업소득세 ? '의료보건 · 원천징수 없음' : rate / 10 + '% 공제 후' : args.withholding ? '월 예상 실수령액' : '월 실수령 추정 · 소득세 입력 전')
+  put('netlabel', business ? medical && !r.cuts.사업소득세 ? '의료보건 · 원천징수 0원' : rate / 10 + '% 공제 후' : args.withholding ? '월 예상 실수령액' : '월 실수령 추정 · 소득세 입력 전')
   put('net',won(r.net))
   put('gross','세전 '+won(r.gross))
   put('deduct','공제 '+won(r.gross-r.net))

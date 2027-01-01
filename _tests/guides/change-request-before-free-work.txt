@@ -1,0 +1,30 @@
+Change Request Form Before Doing Extra Work for Free
+
+The client approved one label and used both revision rounds. Then they asked for a second colorway with its own print-ready file. Before you open the design file again, send a short change request that gives them a price, a delivery date, and a clear way to say yes.
+
+Start with the line they approved
+
+In this example, $2,400 covered one label, two rounds of feedback, and one print-ready file. A second colorway means revising the artwork, checking it against the print specs, and exporting another file. Estimate three hours at $120 an hour. The added fee is $360, bringing the project total to $2,760. Allow two extra business days.
+
+The same check works when a client asks for mobile layouts after approving a desktop-only scope, or a second cut of a video for a different channel. Pull up the agreed deliverables and find the line that covers the request. Correcting a wrong export or supplying an agreed size belongs to the original scope.
+
+A change request you can copy
+
+Subject
+Change request for the second label colorway
+
+Hi [name],
+
+Our $2,400 agreement covers one label, two feedback rounds, and one print-ready file. I can add the second colorway and deliver it as a separate print-ready file.
+
+That adds three hours at $120 per hour, so the additional fee is $360 and the revised project total is $2,760. With approval by [approval date], I can deliver the added file on [new delivery date], two business days after the original handoff.
+
+Please reply "Approved" to confirm the added file, the $360 fee, and the new delivery date. I’ll start the second colorway once you approve it.
+
+Thanks,
+[your name]
+
+Swap in the deliverable, fee, and dates. Use the approval method in your agreement. To keep the original budget, offer to finish the approved colorway or swap in the new one before final export, provided the swap fits the remaining work. Write down the option the client chooses.
+
+Try the packaging example in our free change request demo. Select "Preview change order PDF" to see the fee and extra days on the sample document.
+https://cacx097.github.io/en-pack/change-order-demo.html

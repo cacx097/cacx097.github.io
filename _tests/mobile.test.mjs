@@ -7,6 +7,8 @@ const files = [
   'index.html', 'solo-pack/index.html',
   ...['quote','bill','match','tax','payroll','bookkeep'].map(n => n + '-demo/index.html'),
   'en-pack/index.html', ...['change-order','invoice','tax-profit'].map(n => 'en-pack/' + n + '-demo.html'),
+  ...['change-request-before-free-work','real-hourly-rate-after-revisions','overdue-invoice-triage-order',
+    'partial-invoice-payment-record','revenue-expenses-tax-reserve-split','three-tools-one-freelance-workflow'].map(n => 'en-pack/guides/' + n + '.html'),
 ]
 
 // Static constraints only. This does not infer glyph widths or paint order.

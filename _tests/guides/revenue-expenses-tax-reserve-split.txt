@@ -1,0 +1,23 @@
+How to Split Freelance Revenue Into Expenses and a Tax Reserve Before You Spend
+
+Suppose clients paid you $7,800 this quarter. After $1,550 in business costs, you have $6,250 in profit before income tax. If you use a 22% reserve rate for this example, your target is $1,375. With $525 already set aside, the next transfer is $850.
+
+Use payments and costs from the same quarter. In this example, the costs include $950 paid to a subcontractor, $360 for software and $240 for studio hire. Leave unpaid client invoices out of this cash planning worksheet. When they clear, record them in the period the money arrives.
+
+| Quarterly figure | Input or calculation | Amount |
+| --- | --- | --- |
+| Client payments received | Enter the quarter's receipts | $7,800 |
+| Business costs | $950 + $360 + $240 | $1,550 |
+| Profit after costs | $7,800 less $1,550 | $6,250 |
+| Hourly profit before income tax | $6,250 / 100 hours worked | $62.50 per hour |
+| Reserve target | 22% of $6,250 | $1,375 |
+| Already set aside | Enter the amount reserved for this quarter | $525 |
+| Still to set aside | $1,375 less $525 | $850 |
+| Profit outside the planned reserve | $6,250 less $1,375 | $4,875 |
+
+The last row is a separate budget calculation. Subtract the full $1,375 reserve from the quarter's profit only once. The $525 you already moved is part of that target. Keep any unpaid bills in view before deciding how much cash you can spend.
+
+The 22% rate is a planning assumption. It represents neither a country-specific tax rate nor advice on what you owe. The example treats the listed costs as business spending for the budget and makes no claim about tax deductibility.
+
+To check the worksheet, enter 7800 in Payments, 1550 in Costs and 100 in Hours worked. Set Reserve rate to 22 and Already set aside to 525. The free Freelance Tax & Profit Desk demo shows how much more you need to set aside.
+https://cacx097.github.io/en-pack/tax-profit-demo.html
